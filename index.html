@@ -287,7 +287,8 @@
   <footer>
     資料整理自 JCB 精選優惠、台新銀行、永豐銀行官網（2026/7 查閱）。活動條件、名額與期間隨時可能異動，
     刷卡前請以各官網公告為準；本頁僅為個人試算，不代表實際入帳金額。<br>
-    JPY 回饋由發卡行以外幣清算後入帳，可能被收取國外交易手續費，實際台幣金額會與試算有落差。
+    JPY 回饋由發卡行以外幣清算後入帳，可能被收取國外交易手續費，實際台幣金額會與試算有落差。<br>
+    <span style="font-family:var(--mono);font-size:10px;opacity:.7">版本 2026-07-27 · 跨裝置合併版</span>
   </footer>
 </div>
 <div class="saved" id="saved">已儲存</div>
@@ -479,11 +480,12 @@ const NOW_MONTH = (d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')
 const KEY='jcb-japan-2026:v2';
 let S = { rate:R_DEFAULT, t:0, sync:{url:CFG_URL, token:SHEET_TOKEN}, cards:{} };
 CARDS.forEach(c=>{
-  S.cards[c.id] = { recs:[], q:0, m:NOW_MONTH, reg:{} };
+  S.cards[c.id] = { recs:[], q:0, m:NOW_MONTH, del:[], reg:{} };
   c.campaigns.forEach(m=>{ if(m.reg && m.reg.need) S.cards[c.id].reg[m.k]=true; });  /* 預設已登錄 */
 });
 let active = CARDS[0].id;
-let uid = Date.now();
+/* 兩台裝置各自新增紀錄時 id 不能撞在一起 */
+function rid(){ return Date.now().toString(36) + '-' + Math.random().toString(36).slice(2,7); }
 
 /* 儲存層：Claude artifact 儲存 → 瀏覽器 localStorage → 記憶體
    讓同一份檔案在 Claude 裡、公開連結、自己架的網站上都能存檔 */
@@ -527,7 +529,7 @@ function migrate(o){   /* 舊版一格總額 → 轉成紀錄 */
     c.recs = c.recs || [];
     if(c.spend) for(const k in c.spend){
       const a = Number(c.spend[k])||0;
-      if(a>0) c.recs.push({id:++uid, d:today, k, a, n:'舊資料'});
+      if(a>0) c.recs.push({id:rid(), d:today, k, a, n:'舊資料'});
     }
     delete c.spend;
   }
@@ -542,15 +544,38 @@ function apply(p){
     const src = p.cards[id]; if(!src) continue;
     const okKeys = (CARDS.find(c=>c.id===id)||{fields:[]}).fields.map(f=>f.k);
     if(Array.isArray(src.recs)) S.cards[id].recs = src.recs.map(r=>({
-      id: r.id||++uid, d:r.d||'',
+      id: String(r.id||rid()), d:r.d||'',
       k: okKeys.includes(r.k) ? r.k : 'other',      /* 已移除的分類併入「其他日本消費」 */
       a: Number(r.a)||0, n:r.n||'' }));
     S.cards[id].q = Number(src.q)||0;
+    S.cards[id].del = Array.isArray(src.del) ? src.del.map(String) : [];
     if(src.m) S.cards[id].m = src.m;
     if(src.reg) for(const k in S.cards[id].reg)
       if(k in src.reg) S.cards[id].reg[k] = !!src.reg[k];
   }
 }
+/* 兩台裝置的紀錄合併：以 id 聯集，被刪掉的（墓碑）不會復活。
+   其餘設定（匯率、登錄狀態、季度金額）以較新的那份為準。 */
+function mergeState(rem){
+  if(!rem || !rem.cards) return;
+  const remoteNewer = Number(rem.t||0) > Number(S.t||0);
+  for(const id in S.cards){
+    const L = S.cards[id], R = rem.cards[id] || {};
+    const del = Array.from(new Set([...(L.del||[]), ...((R.del||[]).map(String))]));
+    const map = new Map();
+    (R.recs||[]).forEach(r=> map.set(String(r.id), Object.assign({}, r, {id:String(r.id)})) );
+    (L.recs||[]).forEach(r=> map.set(String(r.id), r) );          /* 同一筆以本機版本為準 */
+    L.recs = [...map.values()].filter(r=> !del.includes(String(r.id)));
+    L.del  = del.slice(-300);
+    if(remoteNewer){
+      if(R.q != null) L.q = Number(R.q)||0;
+      if(R.m) L.m = R.m;
+      if(R.reg) Object.keys(L.reg).forEach(k=>{ if(k in R.reg) L.reg[k] = !!R.reg[k]; });
+    }
+  }
+  if(remoteNewer && rem.rate) S.rate = Number(rem.rate) || S.rate;
+}
+
 let saveT;
 function save(){
   clearTimeout(saveT);
@@ -667,7 +692,7 @@ function buildPanels(){
     btn.onclick = ()=>{
       const a = Math.max(0, Number(amt.value)||0);
       if(!a){ amt.focus(); return; }
-      S.cards[c.id].recs.push({id:++uid, d:dsel.value||ymd(new Date()), k:ksel.value, a, n:nt.value.trim()});
+      S.cards[c.id].recs.push({id:rid(), d:dsel.value||ymd(new Date()), k:ksel.value, a, n:nt.value.trim()});
       amt.value=''; nt.value='';
       renderRecs(c); update(); save();
     };
@@ -707,7 +732,8 @@ function renderRecs(c){
     const x = el('button','x','×');
     x.setAttribute('aria-label','刪除這筆');
     x.onclick = ()=>{
-      S.cards[c.id].recs = S.cards[c.id].recs.filter(o=>o.id!==r.id);
+      S.cards[c.id].recs = S.cards[c.id].recs.filter(o=>String(o.id)!==String(r.id));
+      S.cards[c.id].del = (S.cards[c.id].del||[]).concat(String(r.id)).slice(-300);
       renderRecs(c); update(); save();
     };
     row.appendChild(x); w.appendChild(row);
@@ -1186,15 +1212,14 @@ document.getElementById('reset').onclick = ()=>{
   if(S.sync.url){
     setBar('正在取得試算表上的資料…');
     const j = await syCall('pull', null, true);
-    if(j && j.state && Number(j.state.t||0) > Number(S.t||0)){
-      const keep = S.sync;
-      apply(j.state); S.sync = keep;
+    if(j && j.state){
+      const before = CARDS.reduce((a,c)=>a+S.cards[c.id].recs.length, 0);
+      mergeState(j.state);
+      const after = CARDS.reduce((a,c)=>a+S.cards[c.id].recs.length, 0);
       document.getElementById('rate').value = S.rate;
       buildPanels(); update();
-      setBar('已載入試算表上的最新資料');
-    }else if(j){
-      setBar('已連接試算表，輸入後會自動同步');
-      if(Number(S.t||0) > Number((j.state||{}).t||0)) autoSync();
+      setBar(after > before ? `已合併另一台裝置的 ${after-before} 筆紀錄` : '已連接試算表，輸入後會自動同步');
+      autoSync();                       /* 把合併後的結果寫回去，兩邊一致 */
     }else{
       setBar(IN_SANDBOX ? 'Claude 預覽視窗不能連外部網站，同步請在下載後或網頁空間上使用'
                         : '目前連不上試算表（資料仍會存在這台裝置，有網路時自動補傳）');
