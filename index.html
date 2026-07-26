@@ -1,0 +1,1219 @@
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>JCB 日本回饋追蹤 · 2026 下半年</title>
+<style>
+  :root{
+    --ink:#15171C; --ink2:#5C6473; --ink3:#8A929F;
+    --paper:#EDEFF3; --surface:#FFFFFF; --line:#E1E5EB; --line2:#EFF1F5;
+    --ok:#15803D; --warn:#B45309; --stop:#B91C1C; --dead:#A3AAB6;
+    --accent:#0F766E;
+    --mono:ui-monospace,"SF Mono",Menlo,"Roboto Mono","Noto Sans Mono",monospace;
+    --sans:-apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);
+    font-size:15px;line-height:1.5;-webkit-text-size-adjust:100%}
+  .wrap{max-width:560px;margin:0 auto;padding:0 12px 72px}
+
+  header{padding:20px 4px 12px}
+  .eyebrow{font:600 10.5px/1 var(--mono);letter-spacing:.16em;color:var(--ink3);text-transform:uppercase}
+  h1{margin:8px 0 2px;font-size:23px;letter-spacing:-.02em;font-weight:700}
+  .sub{color:var(--ink2);font-size:12.5px}
+
+  .total{background:var(--ink);color:#fff;border-radius:16px;padding:16px 16px 14px;margin-top:12px}
+  .total .lbl{font:600 10.5px/1 var(--mono);letter-spacing:.14em;color:#9AA3B2;text-transform:uppercase}
+  .big{font-family:var(--mono);font-size:34px;font-weight:600;letter-spacing:-.03em;
+    font-variant-numeric:tabular-nums;margin-top:6px;line-height:1}
+  .big small{font-size:14px;font-weight:400;color:#9AA3B2;margin-left:4px;letter-spacing:0}
+  .split{display:flex;gap:10px;margin-top:12px;border-top:1px solid #2A2E38;padding-top:11px}
+  .split div{flex:1}
+  .split .k{font-size:10.5px;color:#8B93A2;font-family:var(--mono);letter-spacing:.06em}
+  .split .v{font-family:var(--mono);font-size:15px;font-variant-numeric:tabular-nums;margin-top:3px}
+
+  .bar{display:flex;align-items:center;gap:8px;margin-top:10px;background:var(--surface);
+    border:1px solid var(--line);border-radius:12px;padding:9px 12px;font-size:12.5px;color:var(--ink2)}
+  .bar input{width:70px;font-family:var(--mono);font-size:14px;text-align:right;
+    border:1px solid var(--line);border-radius:8px;padding:5px 7px;background:#fff;color:var(--ink)}
+  .bar button{background:none;border:1px solid var(--line);color:var(--ink2);
+    font:inherit;font-size:11.5px;padding:5px 9px;border-radius:8px}
+  .bar .sp{margin-left:auto;display:flex;gap:5px}
+
+  .syncbar{justify-content:center;font-size:11.5px;color:var(--ink3);padding:7px 12px}
+  .syncbar:empty{display:none}
+  .alerts{margin-top:10px;display:grid;gap:6px}
+  .alert{display:flex;gap:8px;background:var(--surface);border:1px solid var(--line);
+    border-left:3px solid var(--warn);border-radius:10px;padding:9px 11px;font-size:12.5px;line-height:1.45}
+  .alert.hot{border-left-color:var(--stop)}
+  .alert.cool{border-left-color:var(--ink3)}
+  .alert.good{border-left-color:var(--ok)}
+  .alert b{font-weight:600}
+  .alert .d{font-family:var(--mono);font-size:11px;color:var(--ink3);white-space:nowrap;margin-left:auto}
+
+  nav{position:sticky;top:0;z-index:10;background:var(--paper);padding:12px 0 8px;margin-top:16px}
+  .tabs{display:flex;gap:5px;background:#E1E5EB;padding:4px;border-radius:12px}
+  .tabs button{flex:1;border:0;background:none;padding:9px 2px 8px;border-radius:9px;
+    font:600 11.5px var(--sans);color:var(--ink2);letter-spacing:-.02em;line-height:1.25}
+  .tabs button[aria-selected=true]{background:#fff;color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.09)}
+  .tabs .dot{display:block;height:3px;width:18px;margin:5px auto 0;border-radius:2px;background:transparent}
+  .tabs button[aria-selected=true] .dot{background:var(--d)}
+
+  .panel{display:none}
+  .panel.on{display:block}
+  .cardhead{background:var(--surface);border:1px solid var(--line);border-top:3px solid var(--accent);
+    border-radius:14px;padding:14px 14px 12px}
+  .cardhead h2{margin:0;font-size:17px;letter-spacing:-.02em}
+  .cardhead p{margin:5px 0 0;font-size:12.5px;color:var(--ink2)}
+  .cardsum{display:flex;gap:8px;margin-top:11px;padding-top:10px;border-top:1px solid var(--line2)}
+  .cardsum div{flex:1}
+  .cardsum .k{font:600 10px var(--mono);letter-spacing:.1em;color:var(--ink3);text-transform:uppercase}
+  .cardsum .v{font-family:var(--mono);font-size:16px;font-variant-numeric:tabular-nums;margin-top:2px;
+    color:var(--accent);font-weight:600}
+
+  h3.sec{font:600 10.5px var(--mono);letter-spacing:.14em;color:var(--ink3);text-transform:uppercase;
+    margin:22px 4px 8px;display:flex;align-items:center;gap:8px}
+  h3.sec span{font-family:var(--sans);letter-spacing:0;text-transform:none;font-weight:400;font-size:11px}
+
+  .box{background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+
+  /* 新增一筆 */
+  .add{padding:11px 12px;display:grid;grid-template-columns:1fr 1fr;gap:7px;background:#F7F9FB;
+    border-bottom:1px solid var(--line)}
+  .add select,.add input{width:100%;font:inherit;font-size:13.5px;padding:8px 9px;border:1px solid var(--line);
+    border-radius:9px;background:#fff;color:var(--ink)}
+  .add input[type=number]{font-family:var(--mono);text-align:right;font-variant-numeric:tabular-nums}
+  .add .wide{grid-column:1/-1}
+  .add button{grid-column:1/-1;border:0;background:var(--accent);color:#fff;font:600 14px var(--sans);
+    padding:10px;border-radius:9px}
+  .add button:active{opacity:.85}
+
+  /* 紀錄清單 */
+  .rec{display:flex;align-items:center;gap:9px;padding:9px 12px;border-bottom:1px solid var(--line2);
+    font-size:13.5px}
+  .rec:last-of-type{border-bottom:1px solid var(--line)}
+  .rec .dt{font:11px var(--mono);color:var(--ink3);width:38px;flex:none;font-variant-numeric:tabular-nums}
+  .rec .lb{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .rec .lb i{font-style:normal;color:var(--ink3);font-size:11px}
+  .rec .am{font-family:var(--mono);font-variant-numeric:tabular-nums;font-size:14px}
+  .rec .x{border:0;background:none;color:var(--dead);font-size:17px;line-height:1;padding:2px 2px 4px}
+  .empty{padding:16px 12px;font-size:12.5px;color:var(--ink3);text-align:center}
+
+  /* 分類小計 */
+  .cat{display:flex;align-items:baseline;gap:8px;padding:8px 12px;border-bottom:1px solid var(--line2);
+    font-size:13px}
+  .cat .lb{flex:1;color:var(--ink2)}
+  .cat .n{font:10px var(--mono);color:var(--ink3)}
+  .cat .am{font-family:var(--mono);font-variant-numeric:tabular-nums;font-size:13.5px}
+  .cat.z{opacity:.45}
+  .sumrow{display:flex;align-items:baseline;gap:8px;padding:12px;background:#F7F9FB}
+  .sumrow .t{flex:1;font-weight:600;font-size:13.5px}
+  .sumrow .v{font-family:var(--mono);font-size:19px;font-weight:600;font-variant-numeric:tabular-nums}
+  .sumrow .v em{font-style:normal;font-size:11.5px;color:var(--ink3);font-weight:400}
+  .qrow{display:flex;align-items:center;gap:10px;padding:10px 12px;border-bottom:1px solid var(--line2)}
+  .qrow .t{flex:1;font-size:13.5px}
+  .qrow .t em{display:block;font-style:normal;font-size:11px;color:var(--ink3)}
+  .qrow input{width:108px;font-family:var(--mono);font-size:15px;text-align:right;padding:7px 8px;
+    border:1px solid var(--line);border-radius:9px;background:#FBFCFD;color:var(--ink);
+    font-variant-numeric:tabular-nums}
+
+  /* 活動 */
+  .camp{background:var(--surface);border:1px solid var(--line);border-radius:14px;
+    padding:13px 13px 12px;margin-bottom:8px}
+  .camp.off{opacity:.62}
+  .ctop{display:flex;align-items:flex-start;gap:8px}
+  .ctop .nm{flex:1;font-size:14.5px;font-weight:600;letter-spacing:-.01em;line-height:1.35}
+  .tag{font:600 9.5px var(--mono);letter-spacing:.08em;padding:3px 6px;border-radius:5px;
+    white-space:nowrap;margin-top:1px}
+  .tag.jcb{background:#EEF2FF;color:#3730A3}
+  .tag.own{background:#F1F5F4;color:#0F766E}
+  .tag.perk{background:#FEF3E2;color:#9A5B0B}
+  .cond{font-size:11.5px;color:var(--ink2);margin-top:4px;line-height:1.5}
+  .rail{height:8px;border-radius:5px;background:#E9ECF1;margin-top:11px;position:relative;overflow:hidden}
+  .rail i{position:absolute;inset:0 auto 0 0;background:var(--accent);border-radius:5px;transition:width .25s}
+  .rail i.done{background:var(--ok)}
+  .rail i.void{background:var(--dead)}
+  .tick{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--ink);opacity:.5}
+  .nums{display:flex;align-items:baseline;gap:6px;margin-top:7px;font-family:var(--mono);
+    font-size:11.5px;color:var(--ink3);font-variant-numeric:tabular-nums}
+  .nums .now{color:var(--ink);font-size:12.5px}
+  .nums .pay{margin-left:auto;font-size:15px;font-weight:600;color:var(--ink)}
+  .nums .pay.zero{color:var(--dead);font-weight:400}
+  .gap{margin-top:7px;font-size:11.5px;line-height:1.45}
+  .gap.need{color:var(--warn)}
+  .gap.cap{color:var(--ok)}
+  .gap.no{color:var(--stop)}
+  .reg{display:flex;align-items:center;gap:7px;margin-top:10px;padding-top:9px;border-top:1px solid var(--line2)}
+  .chip{border:1px solid var(--line);background:#F7F9FB;border-radius:20px;padding:5px 11px;
+    font:600 11.5px var(--sans);color:var(--ink2)}
+  .chip[data-on="1"]{background:#E9F6EE;border-color:#BFE3CC;color:var(--ok)}
+  .reg .info{font-size:11px;color:var(--ink3);line-height:1.4;flex:1}
+  .reg a{color:var(--accent);font-size:11px;text-decoration:none;border-bottom:1px solid currentColor;white-space:nowrap}
+  .note{margin-top:8px;font-size:11px;color:var(--ink3);line-height:1.5}
+  .note b{color:var(--warn);font-weight:600}
+
+  details.backup{margin-top:20px;background:var(--surface);border:1px solid var(--line);border-radius:14px}
+  details.backup summary{padding:12px 14px;font-size:13.5px;font-weight:600;cursor:pointer;list-style:none}
+  details.backup summary::-webkit-details-marker{display:none}
+  details.backup summary::after{content:'＋';float:right;color:var(--ink3);font-weight:400}
+  details.backup[open] summary::after{content:'−'}
+  details.backup .in{padding:0 14px 14px}
+  details.backup p{margin:0 0 9px;font-size:11.5px;color:var(--ink2);line-height:1.55}
+  .sync{margin:12px 0 10px;padding:11px;background:#F7F9FB;border:1px solid var(--line);border-radius:10px}
+  .sync .sl{font:600 10.5px var(--mono);letter-spacing:.12em;color:var(--ink3);text-transform:uppercase;margin-bottom:8px}
+  .sync input{width:100%;font:inherit;font-size:12.5px;padding:8px 9px;border:1px solid var(--line);
+    border-radius:8px;background:#fff;color:var(--ink);margin-bottom:6px}
+  .sync .ss{font-size:11px;color:var(--ink3);line-height:1.5;margin-top:2px}
+  .sync .ss.ok{color:var(--ok)} .sync .ss.err{color:var(--stop)}
+  details.backup textarea{width:100%;height:120px;font:11px/1.5 var(--mono);border:1px solid var(--line);
+    border-radius:9px;padding:9px;background:#FBFCFD;color:var(--ink2);resize:vertical}
+  details.backup .btns{display:flex;gap:6px;margin-bottom:9px}
+  details.backup .btns button{flex:1;border:1px solid var(--line);background:#F7F9FB;color:var(--ink);
+    font:600 12.5px var(--sans);padding:8px;border-radius:9px}
+
+  /* 優先順序 */
+  .prio{background:var(--surface);border:1px solid var(--line);border-radius:14px;margin-top:10px;overflow:hidden}
+  .prio .ph{padding:12px 12px 0;font:600 10.5px var(--mono);letter-spacing:.14em;color:var(--ink3);text-transform:uppercase}
+  .scen{display:flex;gap:6px;overflow-x:auto;padding:9px 12px 4px;scrollbar-width:none}
+  .scen::-webkit-scrollbar{display:none}
+  .scen button{white-space:nowrap;border:1px solid var(--line);background:#F7F9FB;border-radius:18px;
+    padding:6px 11px;font:600 12px var(--sans);color:var(--ink2)}
+  .scen button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+  .pctl{display:flex;gap:7px;align-items:center;padding:6px 12px 11px;font-size:11.5px;color:var(--ink3)}
+  .pctl input{font:inherit;font-size:13px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;
+    background:#fff;color:var(--ink)}
+  .pctl input[type=number]{width:92px;font-family:var(--mono);text-align:right;font-variant-numeric:tabular-nums}
+  .pctl input[type=date]{flex:1;min-width:0}
+  .mode{display:flex;gap:5px;padding:0 12px 11px}
+  .mode button{flex:1;border:1px solid var(--line);background:#F7F9FB;border-radius:9px;padding:7px;
+    font:600 12px var(--sans);color:var(--ink2)}
+  .mode button[aria-pressed=true]{background:#E9F6EE;border-color:#BFE3CC;color:var(--ok)}
+  .rank{display:flex;align-items:center;gap:10px;padding:11px 12px;border-top:1px solid var(--line2)}
+  .rank .n{width:21px;height:21px;border-radius:6px;background:#EDEFF3;color:var(--ink2);
+    font:700 11px var(--mono);display:grid;place-items:center;flex:none}
+  .rank.top .n{background:var(--ok);color:#fff}
+  .rank.dim{opacity:.5}
+  .rank .nm2{flex:1;min-width:0;font-size:13.5px;font-weight:600;line-height:1.3}
+  .bk{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+  .bk span{font:600 10.5px/1.5 var(--mono);padding:2px 6px;border-radius:5px;white-space:nowrap}
+  .bk .a{background:#E9F6EE;color:#15803D}
+  .bk .c{background:#FEF3E2;color:#9A5B0B}
+  .bk .d{background:#FFFAF3;color:#B45309;border:1px dashed #EFCFA4;padding:1px 5px}
+  .bk .b{background:#F2F3F5;color:#9BA3AF}
+  .bk .op{align-self:center;color:var(--ink3);font:600 10px var(--mono);padding:0 1px}
+  .rank .why{display:block;font-weight:400;font-size:11px;color:var(--ink3);margin-top:2px;line-height:1.4}
+  .rank .pc{font-family:var(--mono);font-size:17px;font-weight:600;font-variant-numeric:tabular-nums;
+    text-align:right;flex:none}
+  .rank .pc em{font-style:normal;display:block;font-size:10.5px;color:var(--ink3);font-weight:400}
+  .rank .pc em.pot{color:#B45309;margin-top:2px}
+  .rank .pc em.alt{color:var(--ink3);margin-top:2px}
+  .pnote{padding:9px 12px;background:#F7F9FB;border-top:1px solid var(--line2);
+    font-size:11px;color:var(--ink3);line-height:1.5}
+  .pnote b{color:var(--warn)}
+
+  footer{margin-top:22px;padding:14px 6px;font-size:11px;color:var(--ink3);line-height:1.6;
+    border-top:1px solid var(--line)}
+  footer a{color:var(--ink2)}
+  .saved{position:fixed;left:50%;transform:translateX(-50%);bottom:14px;background:var(--ink);
+    color:#fff;font:600 11.5px var(--mono);padding:7px 14px;border-radius:20px;opacity:0;
+    transition:opacity .2s;pointer-events:none;z-index:20}
+  .saved.show{opacity:.92}
+  @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+<div class="wrap">
+  <header>
+    <div class="eyebrow">2026 H2 · Japan</div>
+    <h1>JCB 日本回饋追蹤</h1>
+    <div class="sub" id="today"></div>
+
+    <div class="total">
+      <div class="lbl">預估總回饋</div>
+      <div class="big" id="tTotal">—<small>NT$</small></div>
+      <div class="split">
+        <div><div class="k">JCB 官方（日圓）</div><div class="v" id="tJpy">¥0</div></div>
+        <div><div class="k">銀行回饋（台幣）</div><div class="v" id="tTwd">NT$0</div></div>
+      </div>
+    </div>
+
+    <div class="bar">
+      <span>匯率 1 JPY =</span>
+      <input id="rate" type="number" step="0.001" inputmode="decimal">
+      <span>TWD</span>
+      <span class="sp"><button id="reset">清空</button></span>
+    </div>
+    <div class="bar syncbar" id="syBar"></div>
+
+    <div class="alerts" id="alerts"></div>
+    <div class="prio" id="prio"></div>
+  </header>
+
+  <nav><div class="tabs" id="tabs"></div></nav>
+  <div id="panels"></div>
+
+  <details class="backup">
+    <summary>備份與匯出</summary>
+    <div class="in">
+      <p><b id="storeWhere">儲存位置：偵測中…</b><br>
+         在 Claude 裡用 Claude 的儲存空間；在公開連結或自己架的網頁上用該瀏覽器的本機儲存。
+         <b>兩邊不會互相同步</b> — 要把資料搬過去，就在這邊「產生備份碼」，到另一邊貼上再按「還原備份」。</p>
+      <div class="btns">
+        <button id="expCsv">產生 CSV</button>
+        <button id="expJson">產生備份碼</button>
+        <button id="impJson">還原備份</button>
+      </div>
+      <div class="sync">
+        <div class="sl">Google 試算表同步</div>
+        <div class="ss" id="syEnv" style="margin:-4px 0 8px"></div>
+        <input id="syUrl" type="url" placeholder="Apps Script 網址（.../exec）— 貼一次就好">
+        <div class="btns">
+          <button id="syPush">立即同步</button>
+          <button id="syPull">從試算表讀回</button>
+        </div>
+        <div class="ss" id="syMsg"></div>
+        <div class="sl" style="margin:12px 0 8px">給別人用的連結</div>
+        <input id="syBase" type="url" placeholder="頁面網址（例：https://你的帳號.github.io/jcb/）">
+        <div class="btns"><button id="syLink">產生連結</button></div>
+        <div class="ss">產生的連結已把試算表位置包在裡面，對方打開就能用、不必設定任何東西。
+          檔案本身不含這個網址，所以頁面可以放在公開空間。</div>
+      </div>
+      <textarea id="expBox" placeholder="按上面的按鈕，內容會出現在這裡，長按全選複製。還原時把備份碼貼進來再按「還原備份」。"></textarea>
+    </div>
+  </details>
+
+  <footer>
+    資料整理自 JCB 精選優惠、台新銀行、永豐銀行官網（2026/7 查閱）。活動條件、名額與期間隨時可能異動，
+    刷卡前請以各官網公告為準；本頁僅為個人試算，不代表實際入帳金額。<br>
+    JPY 回饋由發卡行以外幣清算後入帳，可能被收取國外交易手續費，實際台幣金額會與試算有落差。
+  </footer>
+</div>
+<div class="saved" id="saved">已儲存</div>
+
+<script>
+/* ═════════════════════════════════════════════════════════════
+   給人用的設定：把 Apps Script 網址貼進下面的引號裡，存檔。
+   設好之後，這個檔案交給誰、在哪台手機打開，都會自動同步到同一份
+   Google 試算表 —— 使用的人不用填任何東西、也不用按同步。
+   （沒設也沒關係，資料照樣存在該裝置的瀏覽器裡。）
+   ═════════════════════════════════════════════════════════════ */
+const SHEET_URL   = '';    // 例：'https://script.google.com/macros/s/AKfycb.../exec'
+const SHEET_TOKEN = '';    // 除非你在 Apps Script 裡設了 TOKEN，否則留空
+
+/* 也可以不改這個檔案，改用「帶設定的連結」：
+   把 #s=<編碼後的網址> 加在頁面網址後面即可（頁面下方有按鈕幫你產生）。
+   好處是檔案本身不含你的試算表網址，可以安心放在公開的網頁空間。 */
+function urlFromHash(){
+  try{
+    const m = (location.hash||'').match(/[#&]s=([^&]+)/);
+    if(!m) return '';
+    const u = decodeURIComponent(escape(atob(decodeURIComponent(m[1]).replace(/-/g,'+').replace(/_/g,'/'))));
+    return /^https:\/\/script\.google\.com\/macros\/s\/.+\/exec/.test(u) ? u : '';
+  }catch(e){ return ''; }
+}
+function hashFromUrl(u){
+  return btoa(unescape(encodeURIComponent(u))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+}
+const LINK_URL = urlFromHash();
+const CFG_URL  = LINK_URL || SHEET_URL;
+
+/* ═══════════ 活動資料 ═══════════ */
+const R_DEFAULT = 0.21;
+
+const JCB = {
+  myjapan: {
+    k:'myjapan', tag:'jcb', nm:'MyJapan+ 日本全國 10%', sh:'MyJapan+',
+    cond:'日本全國實體店累計滿 ¥100,000 → 回饋 ¥10,000',
+    cur:'JPY', src:'total', mode:'step', threshold:100000, cap:10000, win:['2026-07-01','2026-09-30'],
+    reg:{ need:true, label:'需事前登錄', when:'消費 7/1–9/30 · 此卡已獨立登錄',
+          link:'https://www.specialoffers.jcb/zh-tw/myjapan-app/cashback2026/', deadline:'2026-09-30' },
+    notes:['你三張卡分別用不同帳號登錄，所以<b>三張各自獨立計算</b> — 每張都要自己刷滿 ¥100,000 才拿 ¥10,000（三張全滿 = ¥30,000，需刷 ¥300,000）。',
+           '登錄前的消費不計。實體卡或 Apple Pay／Google Pay／QUICPay 皆可，其他行動支付不算。',
+           '一張卡的消費不會幫另一張墊門檻，<b>集中刷一張比分散刷三張容易達標</b>。']
+  },
+  fukuoka: {
+    k:'fukuoka', tag:'jcb', nm:'MyJapan+ 福岡指定百貨 10%', sh:'福岡百貨',
+    cond:'單一百貨累計滿 ¥20,000 → 回饋 ¥2,000',
+    cur:'JPY', src:'fukuoka', mode:'step', threshold:20000, cap:2000, win:['2026-07-01','2026-09-30'],
+    reg:{ need:true, label:'需事前登錄', when:'透過 MyJapan+ APP 登錄',
+          link:'https://www.specialoffers.jcb/zh-tw/promotion/nowonjapan/', deadline:'2026-09-30' },
+    notes:['適用：博多阪急、JR 博多 CITY、LaLaport 福岡。<b>以「單一百貨」累計</b>，逛兩家不能相加 — 記錄時請只算金額最高的那一家。']
+  },
+  sapporo: {
+    k:'sapporo', tag:'jcb', nm:'MyJapan+ 札幌指定百貨 10%', sh:'札幌百貨',
+    cond:'單一百貨累計滿 ¥20,000 → 回饋 ¥2,000',
+    cur:'JPY', src:'sapporo', mode:'step', threshold:20000, cap:2000, win:['2026-07-01','2026-09-30'],
+    reg:{ need:true, label:'需事前登錄', when:'透過 MyJapan+ APP 登錄',
+          link:'https://www.specialoffers.jcb/zh-tw/promotion/nowonjapan/', deadline:'2026-09-30' },
+    notes:['適用：大丸札幌、札幌 PARCO、札幌三越＆丸井今井札幌本店、MITSUI OUTLET PARK 札幌北広島。同樣<b>以單一百貨累計</b>。']
+  },
+  donki: {
+    k:'donki', tag:'jcb', nm:'唐吉訶德 最高 30%', sh:'唐吉訶德',
+    cond:'唐吉訶德累計滿 ¥20,000 → 回饋 ¥6,000（每卡上限 ¥6,000）',
+    cur:'JPY', src:'donki', mode:'step', threshold:20000, cap:6000, win:['2026-07-01','2026-07-31'],
+    reg:{ need:true, label:'需事前登錄', when:'消費期間 7/1–7/31（登錄名額已滿，你已登錄）',
+          link:'https://www.specialoffers.jcb/zh-tw/campaign/detail/donquijote/93826/', deadline:'2026-07-31' },
+    notes:['<b>消費只到 7/31</b>，且 8/7 之後才被 JCB 清算的交易不算，最後幾天刷要留意。',
+           '三張卡各自計算，每卡上限 ¥6,000 — 一張刷滿 ¥20,000 就換下一張。']
+  },
+  daikoku: {
+    k:'daikoku', tag:'jcb', nm:'大國藥妝 最高 30%', sh:'大國藥妝',
+    cond:'大國藥妝累計滿 ¥20,000 → 回饋 ¥6,000（每卡上限 ¥6,000）',
+    cur:'JPY', src:'daikoku', mode:'step', threshold:20000, cap:6000, win:['2026-08-01','2026-08-31'],
+    reg:{ need:true, label:'需事前登錄', when:'消費 8/1–8/31 · 登錄至 8/31 · 限量 15,000 張',
+          link:'https://www.specialoffers.jcb/zh-tw/campaign/detail/daikokudrug/93844/', deadline:'2026-08-31' },
+    notes:['<b>8/1 才開始算</b>，7 月在大國藥妝刷的不計入這個活動（但仍算進日本總消費）。',
+           '三張卡各自登錄各自算，每卡上限 ¥6,000，一張刷滿 ¥20,000 就換卡。']
+  }
+};
+
+const CARDS = [
+  {
+    id:'sinopac', short:'永豐<br>現金回饋', full:'永豐現金回饋 JCB 卡', accent:'#C2410C',
+    tagline:'日本日幣消費屬「特選通路」，基本 2% ＋加碼 3%，再加每季滿額 5%。',
+    fields:[
+      {k:'donki',  label:'唐吉訶德'},
+      {k:'daikoku',label:'大國藥妝'},
+      {k:'fukuoka',label:'福岡指定百貨'},
+      {k:'sapporo',label:'札幌指定百貨'},
+      {k:'other',  label:'其他日本消費'}
+    ],
+    quarter:{ label:'本季其他日／韓／泰消費', hint:'同季已刷、但不在上面紀錄裡的實體消費（NT$）' },
+    campaigns:[
+      { k:'base2', tag:'own', nm:'國外一般消費 2%', sh:'國外基本',
+        cond:'國外一般消費 2% 現金回饋，無上限',
+        cur:'TWD', src:'total_twd', mode:'rate', rate:0.02, cap:0,
+        reg:{ need:false, label:'免登錄' },
+        notes:['已分期的交易不給回饋。'] },
+      { k:'plus3', tag:'own', nm:'日本特選通路加碼 3%', sh:'日本加碼',
+        cond:'日本日幣消費加碼 3%（合計 5%），每期帳單上限 NT$300',
+        cur:'TWD', src:'total_twd', mode:'rate', rate:0.03, cap:300,
+        reg:{ need:true, label:'需完成任務', when:'電子／行動帳單 ＋ 永豐或京城帳戶自動扣繳' },
+        notes:['<b>上限是「每期帳單」NT$300</b>，跨月刷可以各拿一次；本頁以單期試算。',
+               '約刷 NT$10,000 日幣消費就封頂，超過的部分只剩 2%。'] },
+      { k:'q5', tag:'own', nm:'日韓泰每季滿額 5%', sh:'日韓泰季',
+        cond:'每季日／韓／泰實體消費滿 NT$20,000 → 5% 刷卡金（每季上限 NT$1,000）',
+        cur:'TWD', src:'q_twd', mode:'rate', rate:0.05, threshold:20000, cap:1000,
+        reg:{ need:true, label:'需每季登錄', when:'Q3 已登錄 · Q4 為 10/2 10:00 開放，限量 5,000 名',
+              link:'https://bank.sinopac.com/sinopacbt/personal/credit-card/introduction/bankcard/cashcardJCB.html',
+              deadline:'2026-09-30' },
+        notes:['滿 NT$20,000 就直接封頂 NT$1,000，<b>刷再多也不會增加</b>，超額請換卡刷。',
+               '限實體店面、非台幣結算；LINE Pay／街口等第三方支付不算。Q3 消費期間 7/1–9/30，約 11 月回饋。',
+               '<b>Q4 要重新登錄</b>（10/2 開放），額度也重新計算。'] },
+      JCB.myjapan, JCB.fukuoka, JCB.sapporo, JCB.donki, JCB.daikoku
+    ],
+    links:[['永豐現金回饋 JCB 卡','https://bank.sinopac.com/sinopacbt/personal/credit-card/introduction/bankcard/cashcardJCB.html']]
+  },
+  {
+    id:'taishin', short:'台新<br>Richart', full:'台新 Richart JCB 卡', accent:'#0F766E',
+    tagline:'主力靠「玩旅刷」海外 3.3% 無上限，再疊 JCB 官方活動。',
+    fields:[
+      {k:'isetan', label:'三越伊勢丹（3 店）', hint:'新宿／日本橋本店／銀座'},
+      {k:'donki',  label:'唐吉訶德'},
+      {k:'daikoku',label:'大國藥妝'},
+      {k:'fukuoka',label:'福岡指定百貨'},
+      {k:'sapporo',label:'札幌指定百貨'},
+      {k:'other',  label:'其他日本消費'}
+    ],
+    campaigns:[
+      { k:'wanlv', tag:'own', nm:'玩旅刷 海外 3.3%', sh:'玩旅刷',
+        cond:'海外實體＋線上一般消費 3.3% 台新 Point，無上限',
+        cur:'TWD', src:'total_twd', mode:'rate', rate:0.033, cap:0,
+        reg:{ need:true, label:'需切換方案', when:'Richart Life APP 切「玩旅刷」＋ LEVEL 2（台新帳戶自動扣繳）' },
+        notes:['<b>每天只能切換一次方案</b>，出國前先切好。沒設自動扣繳只有 LEVEL 1（加碼 1.3%）。',
+               '每期帳單加碼回饋的消費金額以「永久信用額度＋NT$30 萬」為限，超過只給 0.3%。',
+               '若改走「Pay 著刷」用台新 Pay+ 綁 PayPay／LAWSON／BicCamera 是 3.8% ＋免 1.5% 手續費，但<b>與玩旅刷只能擇一</b>。'] },
+      { k:'isetan', tag:'own', nm:'三越伊勢丹 最高 5%', sh:'三越伊勢丹',
+        cond:'指定 3 店日圓消費 5%，回饋上限 ¥30,000，免登錄',
+        cur:'JPY', src:'isetan', mode:'rate', rate:0.05, cap:30000,
+        reg:{ need:false, label:'免登錄' },
+        notes:['限伊勢丹新宿店／日本橋三越本店／銀座三越店，實體卡或 Apple Pay 綁 JCB。',
+               '<b>官網條款目前只列到 2026/6/30 的交易清算</b>，下半年是否延續請先在台新頁面確認再刷。'] },
+      JCB.myjapan, JCB.fukuoka, JCB.sapporo, JCB.donki, JCB.daikoku
+    ],
+    links:[['台新 JCB 卡獨享優惠','https://www.taishinbank.com.tw/TSB/personal/credit/intro/overview/future/7eb4de18-825c-11f0-b432-0050568c09e3']]
+  },
+  {
+    id:'mitsui', short:'永豐<br>三井 OUTLET', full:'永豐 MITSUI OUTLET PARK JCB 聯名卡', accent:'#4338CA',
+    tagline:'卡本身回饋低，價值在日本三井系商場的旅客禮遇＋每季滿 3 萬加碼。',
+    fields:[
+      {k:'donki',  label:'唐吉訶德'},
+      {k:'daikoku',label:'大國藥妝'},
+      {k:'fukuoka',label:'福岡指定百貨'},
+      {k:'sapporo',label:'札幌指定百貨'},
+      {k:'other',  label:'其他日本消費'}
+    ],
+    quarter:{ label:'本季其他日／韓／泰消費', hint:'同季已刷的實體消費（NT$）' },
+    campaigns:[
+      { k:'point', tag:'own', nm:'豐點 0.3%', sh:'豐點',
+        cond:'館外一般消費 0.3% 豐點，無上限',
+        cur:'TWD', src:'total_twd', mode:'rate', rate:0.003, cap:0,
+        reg:{ need:false, label:'免登錄' },
+        notes:['日本消費算「館外」，1 豐點＝1 元，每 100 點為單位兌換。'] },
+      { k:'q2', tag:'own', nm:'日韓泰每季加碼 2%', sh:'日韓泰季',
+        cond:'每季日／韓／泰實體消費滿 NT$30,000 → 加碼 2%（每季上限 NT$1,000）',
+        cur:'TWD', src:'q_twd', mode:'rate', rate:0.02, threshold:30000, cap:1000,
+        reg:{ need:true, label:'需每季登錄', when:'Q3 登錄 9/21 10:00 開放 · 限量 3,000 名 · Q4 為 12/21',
+              link:'https://bank.sinopac.com/sinopacBT/personal/credit-card/introduction/co-brand/mitsui-outlet-park-card.html',
+              opens:'2026-09-21', deadline:'2026-09-30' },
+        notes:['<b>Q3 要等到 9/21 才開放登錄，9/30 就結算</b> — 只有 9 天窗口，先設好手機提醒；名額只有 3,000。',
+               '另需設定永豐／京城帳戶自動扣繳。刷到 NT$50,000 才會用完 NT$1,000 上限。'] },
+      { k:'perk', tag:'perk', nm:'日本三井系商場旅客禮遇', info:true,
+        cond:'最高 10% 折扣 ＋ ¥500 購物券 ＋ 免稅 10%',
+        reg:{ need:false, label:'現場出示' },
+        notes:['到指定商場的「外國旅客服務中心」出示聯名卡＋QR Code 兌換，<b>每人每日限一次、購物前先去換</b>。',
+               '<b>7/1–9/30 期間 ¥500 購物券 2 倍贈（最多 4 張）</b>；每張需單筆滿 ¥5,000 使用、限當日、一次一張。10 月起門檻升為 ¥10,000。',
+               '適用：MITSUI OUTLET PARK（札幌北廣島、仙台港、入間、幕張、木更津、多摩南大澤、橫濱港灣、北陸小矢部、長島、滋賀龍王、倉敷、大阪門真、神戶、岡崎）、LaLaport（東京灣、豐洲、EXPOCITY、福岡、門真、名古屋港）、DiverCity Tokyo、LAZONA 川崎、COREDO 室町。'] },
+      JCB.myjapan, JCB.fukuoka, JCB.sapporo, JCB.donki, JCB.daikoku
+    ],
+    links:[['永豐三井聯名卡','https://bank.sinopac.com/sinopacBT/personal/credit-card/introduction/co-brand/mitsui-outlet-park-card.html']]
+  },
+  {
+    id:'uniopen', short:'中信<br>uniopen', full:'中信 uniopen 聯名卡', accent:'#B91C1C',
+    tagline:'非 JCB → 疊不到 JCB 官方活動。強在小額：海外實體前 NT$6,250 吃 11%，之後掉回 3%。',
+    monthly:true,
+    fields:[
+      {k:'donki',  label:'唐吉訶德'},
+      {k:'daikoku',label:'大國藥妝'},
+      {k:'fukuoka',label:'福岡指定百貨'},
+      {k:'sapporo',label:'札幌指定百貨'},
+      {k:'other',  label:'其他日本消費'}
+    ],
+    campaigns:[
+      { k:'base3', tag:'own', nm:'海外實體 3%', sh:'海外實體',
+        cond:'國外實體一般消費 3% OPENPOINT，無上限',
+        cur:'TWD', src:'total_twd', mode:'rate', rate:0.03, cap:0,
+        reg:{ need:true, label:'需連結會員', when:'中信 APP 完成「uniopen 會員連結」，且雙方手機號碼一致' },
+        notes:['<b>沒完成會員連結就一點都拿不到</b>，這是這張卡最常見的踩雷點；留在中信的手機號碼要與 uniopen 會員相同。',
+               '國內一般消費 1%、國外非實體 2%。歐盟地區不適用加碼。'] },
+      { k:'boost8', tag:'own', nm:'海外實體加碼 8%（合計 11%）', sh:'加碼8%',
+        cond:'海外實體再加碼 8%，每月上限 500 點 ≈ 每月刷 NT$6,250 封頂',
+        cur:'TWD', src:'m_twd', mode:'rate_monthly', rate:0.08, cap:500,
+        reg:{ need:true, label:'需連結會員', when:'免登錄、免領券，但同樣要完成 uniopen 會員連結' },
+        notes:['<b>上限是「每月」500 點，每月 1 號重算</b> — 跨月的行程可以各吃一次，所以下面可切換月份查看。',
+               '刷超過 NT$6,250（約 ¥30,000）的部分只剩 3%，這時該換成 JCB 那幾張衝活動門檻。',
+               '<b>7–8 月官方已公告延續，9 月之後請再確認</b>是否續辦。'] }
+    ],
+    links:[['中信 uniopen 聯名卡','https://creditcards.com.tw/creditcard/ctbc-uniopen-cobranding-card/']]
+  }
+];
+
+/* ═══════════ 狀態 ═══════════ */
+const NOW_MONTH = (d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'))(new Date());
+const KEY='jcb-japan-2026:v2';
+let S = { rate:R_DEFAULT, t:0, sync:{url:CFG_URL, token:SHEET_TOKEN}, cards:{} };
+CARDS.forEach(c=>{
+  S.cards[c.id] = { recs:[], q:0, m:NOW_MONTH, reg:{} };
+  c.campaigns.forEach(m=>{ if(m.reg && m.reg.need) S.cards[c.id].reg[m.k]=true; });  /* 預設已登錄 */
+});
+let active = CARDS[0].id;
+let uid = Date.now();
+
+/* 儲存層：Claude artifact 儲存 → 瀏覽器 localStorage → 記憶體
+   讓同一份檔案在 Claude 裡、公開連結、自己架的網站上都能存檔 */
+const MEM = {};
+let STORE_MODE = '記憶體';
+/* Claude 的 artifact 預覽是沙箱環境，禁止連外部網站 —— 同步功能在這裡一定會失敗，
+   要把檔案放到一般網頁空間（或直接開啟下載的檔案）才能用。 */
+const IN_SANDBOX = !!(window.storage && window.storage.get);
+const STORE = {
+  async get(k){
+    if(window.storage && window.storage.get){
+      try{ const r = await window.storage.get(k); if(r && r.value){ STORE_MODE='Claude'; return r; } }catch(e){}
+    }
+    try{ const v = localStorage.getItem(k); if(v){ STORE_MODE='本機'; return {key:k, value:v}; } }catch(e){}
+    return MEM[k] ? {key:k, value:MEM[k]} : null;
+  },
+  async set(k,v){
+    if(window.storage && window.storage.set){
+      try{ const r = await window.storage.set(k,v); if(r){ STORE_MODE='Claude'; return r; } }catch(e){}
+    }
+    try{ localStorage.setItem(k,v); STORE_MODE='本機'; return {key:k,value:v}; }catch(e){}
+    MEM[k]=v; STORE_MODE='記憶體'; return null;
+  }
+};
+
+async function load(){
+  let p=null;
+  const r = await STORE.get(KEY);
+  if(r && r.value){ try{ p = typeof r.value==='string'?JSON.parse(r.value):r.value; }catch(e){} }
+  if(!p){
+    const r0 = await STORE.get('jcb-japan-2026:v1');
+    if(r0 && r0.value){ try{ p = migrate(typeof r0.value==='string'?JSON.parse(r0.value):r0.value); }catch(e){} }
+  }
+  apply(p);
+}
+function migrate(o){   /* 舊版一格總額 → 轉成紀錄 */
+  if(!o||!o.cards) return null;
+  const today = ymd(new Date());
+  for(const id in o.cards){
+    const c = o.cards[id]; if(!c) continue;
+    c.recs = c.recs || [];
+    if(c.spend) for(const k in c.spend){
+      const a = Number(c.spend[k])||0;
+      if(a>0) c.recs.push({id:++uid, d:today, k, a, n:'舊資料'});
+    }
+    delete c.spend;
+  }
+  return o;
+}
+function apply(p){
+  if(!p||!p.cards) return;
+  S.rate = Number(p.rate)||R_DEFAULT;
+  S.t = Number(p.t)||0;
+  if(p.sync) S.sync = {url:CFG_URL || p.sync.url || '', token:SHEET_TOKEN || p.sync.token || ''};
+  for(const id in S.cards){
+    const src = p.cards[id]; if(!src) continue;
+    if(Array.isArray(src.recs)) S.cards[id].recs = src.recs.map(r=>({
+      id: r.id||++uid, d:r.d||'', k:r.k||'other', a:Number(r.a)||0, n:r.n||'' }));
+    S.cards[id].q = Number(src.q)||0;
+    if(src.m) S.cards[id].m = src.m;
+    if(src.reg) for(const k in S.cards[id].reg)
+      if(k in src.reg) S.cards[id].reg[k] = !!src.reg[k];
+  }
+}
+let saveT;
+function save(){
+  clearTimeout(saveT);
+  saveT = setTimeout(async()=>{
+    S.t = Date.now();
+    await STORE.set(KEY, JSON.stringify(S));
+    toast(STORE_MODE==='記憶體' ? '無法存檔，請匯出備份' : '已儲存 · '+STORE_MODE);
+    autoSync();
+  }, 450);
+}
+function toast(t){
+  const el=document.getElementById('saved'); el.textContent=t; el.classList.add('show');
+  clearTimeout(el._t); el._t=setTimeout(()=>el.classList.remove('show'),1200);
+}
+
+/* ═══════════ 計算 ═══════════ */
+const num = n => Math.round(n).toLocaleString('en-US');
+const jp  = n => '¥'+num(n);
+const tw  = n => 'NT$'+num(n);
+const ymd = d => d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const md  = s => s ? s.slice(5).replace('-','/') : '';
+
+function monthSums(id){          /* {'2026-07': 台幣金額} */
+  const o={};
+  S.cards[id].recs.forEach(r=>{ const k=(r.d||'').slice(0,7); if(!k) return; o[k]=(o[k]||0)+r.a*S.rate; });
+  return o;
+}
+function monthList(id){
+  const o=monthSums(id), cur=NOW_MONTH;
+  const ks=Object.keys(o); if(!ks.includes(cur)) ks.push(cur);
+  return ks.sort();
+}
+function catSum(id,k){ return S.cards[id].recs.reduce((a,r)=> a + (r.k===k ? r.a : 0), 0); }
+function totalJPY(id){ return S.cards[id].recs.reduce((a,r)=>a+r.a, 0); }
+function srcVal(m, id){
+  const tj = totalJPY(id);
+  switch(m.src){
+    case 'total':     return tj;
+    case 'total_twd': return tj * S.rate;
+    case 'q_twd':     return tj * S.rate + (Number(S.cards[id].q)||0);
+    case 'm_twd':     return monthSums(id)[S.cards[id].m] || 0;
+    default:          return catSum(id, m.src);
+  }
+}
+function calc(m, id){
+  const spend = srcVal(m, id);
+  const th = m.threshold||0, cap = m.cap||0;
+  const registered = !(m.reg&&m.reg.need) || S.cards[id].reg[m.k];
+  let reward = 0, allMonths = null;
+  if(m.mode==='step')      reward = spend >= th ? cap : 0;
+  else if(m.mode==='rate_monthly'){
+    reward = Math.min(spend*m.rate, cap);
+    const ms = monthSums(id);
+    allMonths = Object.keys(ms).reduce((a,k)=> a + Math.min(ms[k]*m.rate, cap), 0);
+  }
+  else if(m.mode==='rate') reward = spend >= th ? (cap ? Math.min(spend*m.rate, cap) : spend*m.rate) : 0;
+  const capSpend = ((m.mode==='rate'||m.mode==='rate_monthly') && cap) ? cap/m.rate : (m.mode==='step' ? th : 0);
+  const railMax  = m.mode==='step' ? th : Math.max(th, capSpend);
+  return { spend, reward: registered?reward:0, rawReward:reward, registered,
+           total: registered ? (allMonths!=null?allMonths:reward) : 0, allMonths,
+           th, cap, capSpend, railMax, capped: capSpend>0 && spend >= capSpend-0.5 };
+}
+function cardTotals(id){
+  let j=0,t=0;
+  CARDS.find(c=>c.id===id).campaigns.forEach(m=>{
+    if(m.info) return;
+    const r = calc(m,id);
+    if(m.cur==='JPY') j+=r.total; else t+=r.total;
+  });
+  return {j,t, twd: t + j*S.rate};
+}
+
+/* ═══════════ 畫面 ═══════════ */
+function el(tag, cls, html){ const e=document.createElement(tag); if(cls)e.className=cls; if(html!=null)e.innerHTML=html; return e; }
+const PANEL = {};
+
+function buildTabs(){
+  const w = document.getElementById('tabs'); w.innerHTML='';
+  CARDS.forEach(c=>{
+    const b = el('button', null, c.short+'<span class="dot"></span>');
+    b.style.setProperty('--d', c.accent);
+    b.setAttribute('aria-selected', c.id===active);
+    b.onclick = ()=>{
+      active=c.id;
+      [...w.children].forEach((x,i)=>x.setAttribute('aria-selected', CARDS[i].id===active));
+      CARDS.forEach(x=> PANEL[x.id].root.classList.toggle('on', x.id===active));
+      window.scrollTo({top:0,behavior:'smooth'});
+    };
+    w.appendChild(b);
+  });
+}
+
+function buildPanels(){
+  const w = document.getElementById('panels'); w.innerHTML='';
+  CARDS.forEach(c=>{
+    const p = el('div','panel'+(c.id===active?' on':''));
+    p.style.setProperty('--accent', c.accent);
+
+    const head = el('div','cardhead',
+      `<h2>${c.full}</h2><p>${c.tagline}</p><div class="cardsum"></div>`);
+    p.appendChild(head);
+
+    /* 逐筆紀錄 */
+    p.appendChild(el('h3','sec','刷卡紀錄 <span>刷完就記一筆</span>'));
+    const box = el('div','box');
+    const add = el('div','add');
+    const dsel = el('input'); dsel.type='date'; dsel.value = ymd(new Date());
+    const ksel = el('select');
+    c.fields.forEach(f=> ksel.appendChild(el('option', null, f.label)).value = f.k );
+    const amt = el('input'); amt.type='number'; amt.inputMode='numeric'; amt.min='0'; amt.step='100';
+    amt.placeholder='金額 (JPY)'; amt.className='wide';
+    const nt = el('input'); nt.type='text'; nt.placeholder='備註（選填，例如 分店／品項）'; nt.className='wide';
+    const btn = el('button', null, '＋ 新增這筆');
+    btn.onclick = ()=>{
+      const a = Math.max(0, Number(amt.value)||0);
+      if(!a){ amt.focus(); return; }
+      S.cards[c.id].recs.push({id:++uid, d:dsel.value||ymd(new Date()), k:ksel.value, a, n:nt.value.trim()});
+      amt.value=''; nt.value='';
+      renderRecs(c); update(); save();
+    };
+    add.append(dsel, ksel, amt, nt, btn);
+    box.appendChild(add);
+    const recs = el('div'); box.appendChild(recs);
+    p.appendChild(box);
+
+    /* 分類小計 */
+    p.appendChild(el('h3','sec','分類自動加總'));
+    const cbox = el('div','box'); p.appendChild(cbox);
+
+    p.appendChild(el('h3','sec','活動累積與上限'));
+    const camps = el('div'); p.appendChild(camps);
+
+    if(c.links){
+      const f = el('div','note'); f.style.margin='10px 4px 0';
+      f.innerHTML = '官方頁面：' + c.links.map(l=>`<a href="${l[1]}" target="_blank" rel="noopener">${l[0]}</a>`).join('　');
+      p.appendChild(f);
+    }
+    w.appendChild(p);
+    PANEL[c.id] = { root:p, sum:head.querySelector('.cardsum'), recs, cbox, camps };
+    renderRecs(c);
+  });
+}
+
+function renderRecs(c){
+  const w = PANEL[c.id].recs; w.innerHTML='';
+  const list = [...S.cards[c.id].recs].sort((a,b)=> (b.d||'').localeCompare(a.d||'') || b.id-a.id);
+  if(!list.length){ w.appendChild(el('div','empty','還沒有紀錄。上面填金額按新增，下面的活動進度會自動更新。')); return; }
+  const labels = {}; c.fields.forEach(f=> labels[f.k]=f.label );
+  list.forEach(r=>{
+    const row = el('div','rec');
+    row.innerHTML = `<span class="dt">${md(r.d)}</span>
+      <span class="lb">${labels[r.k]||r.k}${r.n?` <i>· ${r.n.replace(/</g,'&lt;')}</i>`:''}</span>
+      <span class="am">¥${num(r.a)}</span>`;
+    const x = el('button','x','×');
+    x.setAttribute('aria-label','刪除這筆');
+    x.onclick = ()=>{
+      S.cards[c.id].recs = S.cards[c.id].recs.filter(o=>o.id!==r.id);
+      renderRecs(c); update(); save();
+    };
+    row.appendChild(x); w.appendChild(row);
+  });
+}
+
+function campRow(m, c){
+  const box = el('div','camp');
+  const fmt = m.cur==='JPY' ? jp : tw;
+  if(m.info){
+    box.innerHTML =
+      `<div class="ctop"><div class="nm">${m.nm}</div><span class="tag ${m.tag}">禮遇</span></div>
+       <div class="cond">${m.cond}</div><div class="note">${m.notes.join('<br>')}</div>`;
+    return box;
+  }
+  const r = calc(m, c.id);
+  if(!r.registered) box.classList.add('off');
+  const pct = r.railMax ? Math.min(100, r.spend/r.railMax*100) : (r.spend>0?100:0);
+  const tick = (r.th && r.railMax && r.th < r.railMax) ? `<div class="tick" style="left:${r.th/r.railMax*100}%"></div>` : '';
+  const fillCls = !r.registered ? 'void' : (r.reward>0 && r.capped ? 'done' : '');
+
+  let gap='', gapCls='';
+  if(!r.registered){ gap = `未登錄／未設定 → 不計回饋（達標可拿 ${fmt(r.rawReward)}）`; gapCls='no'; }
+  else if(r.spend < r.th){ gap = `還差 ${fmt(r.th-r.spend)} 達門檻，可拿 ${fmt(m.mode==='step'?r.cap:r.th*m.rate)}`; gapCls='need'; }
+  else if(r.capped){ gap = m.mode==='rate_monthly'
+      ? `${S.cards[c.id].m.replace('-','/')} 已吃滿 ${tw(r.cap)}，本月再刷只剩 3%` : '已達上限，這個活動刷再多也不會增加'; gapCls='cap'; }
+  else if(r.capSpend){ gap = `再刷 ${fmt(r.capSpend-r.spend)} 可拿滿上限 ${fmt(r.cap)}`; gapCls='need'; }
+  else { gap = '無上限，刷多少算多少'; gapCls='cap'; }
+
+  box.innerHTML =
+    `<div class="ctop"><div class="nm">${m.nm}</div>
+       <span class="tag ${m.tag}">${m.tag==='jcb'?'JCB 官方':'卡片權益'}</span></div>
+     <div class="cond">${m.cond}</div>
+     <div class="rail"><i class="${fillCls}" style="width:${pct}%"></i>${tick}</div>
+     <div class="nums">
+       <span class="now">${fmt(r.spend)}</span>
+       <span>／ ${r.railMax? fmt(r.railMax) : '無上限'}</span>
+       <span class="pay${r.reward>0?'':' zero'}">${fmt(r.reward)}</span>
+     </div>
+     <div class="gap ${gapCls}">${gap}</div>`
+   + (r.allMonths!=null && r.allMonths - r.rawReward > 0.5
+      ? `<div class="gap cap">其他月份另外拿了 ${tw(r.allMonths - r.rawReward)}，全期合計 ${tw(r.allMonths)}</div>` : '');
+
+  const reg = el('div','reg');
+  if(m.reg && m.reg.need){
+    const on = S.cards[c.id].reg[m.k];
+    const chip = el('button','chip', on ? '✓ 已完成' : m.reg.label);
+    chip.dataset.on = on?'1':'0';
+    chip.onclick = ()=>{ S.cards[c.id].reg[m.k] = !on; update(); save(); };
+    reg.appendChild(chip);
+    reg.appendChild(el('div','info', m.reg.when||''));
+    if(m.reg.link){
+      const a = el('a', null, '活動頁 ↗'); a.href=m.reg.link; a.target='_blank'; a.rel='noopener';
+      reg.appendChild(a);
+    }
+  }else{
+    reg.appendChild(el('span','chip', m.reg?m.reg.label:'免登錄'));
+    reg.appendChild(el('div','info',''));
+  }
+  box.appendChild(reg);
+  if(m.notes) box.appendChild(el('div','note', m.notes.join('<br>')));
+  return box;
+}
+
+/* ═══════════ 刷卡優先順序（邊際回饋，逐層展開） ═══════════ */
+const SCEN = [
+  {k:'other',   label:'一般消費'},
+  {k:'donki',   label:'唐吉訶德'},
+  {k:'daikoku', label:'大國藥妝'}
+];
+const AGG = ['total','total_twd','q_twd','m_twd'];   /* 全額累積型（各通路都算） */
+let PR = { scen:'other', amt:10000, date:ymd(new Date()), mode:'plan' };
+
+function isActive(m, d){ return !m.win || (d >= m.win[0] && d <= m.win[1]); }
+
+/* 逐活動評估：回傳 parts（順序固定，可前後相減） */
+function evalCard(c, catKey, add, d){
+  const id=c.id, tj=totalJPY(id)+add, q=Number(S.cards[id].q)||0;
+  let twd=0; const parts=[];
+  c.campaigns.forEach(m=>{
+    if(m.info) return;
+    if(!AGG.includes(m.src) && m.src!==catKey) return;          /* 與此通路無關，不列 */
+    if(!isActive(m,d)){ parts.push({m, off:'offdate', reward:0, spend:0}); return; }
+    if(m.reg && m.reg.need && !S.cards[id].reg[m.k]){ parts.push({m, off:'unreg', reward:0, spend:0}); return; }
+    const th=m.threshold||0, cap=m.cap||0;
+    let r, spend=0;
+    if(m.mode==='rate_monthly'){
+      const ms = monthSums(id), key=(d||'').slice(0,7);
+      ms[key] = (ms[key]||0) + add*S.rate;
+      spend = ms[key];
+      r = Object.keys(ms).reduce((x,k)=> x + Math.min(ms[k]*m.rate, cap), 0);
+    }else{
+      if(m.src==='total')          spend = tj;
+      else if(m.src==='total_twd') spend = tj*S.rate;
+      else if(m.src==='q_twd')     spend = tj*S.rate + q;
+      else                         spend = catSum(id,m.src) + (m.src===catKey?add:0);
+      r = m.mode==='step' ? (spend>=th?cap:0)
+        : (spend>=th ? (cap?Math.min(spend*m.rate,cap):spend*m.rate) : 0);
+    }
+    const v = m.cur==='JPY' ? r*S.rate : r;
+    twd += v; parts.push({m, reward:v, spend});
+  });
+  return {twd, parts};
+}
+
+/* 疊加拆解：每層同時給「現在實得」與「預期實得（假設門檻會達成）」 */
+function breakdown(c, scen, amt, d){
+  const catKey = c.fields.some(f=>f.k===scen.k) ? scen.k : (scen.mapTo||'other');
+  const A = evalCard(c, catKey, 0, d), B = evalCard(c, catKey, amt, d);
+  const amtT = amt * S.rate;                        /* 這一筆換成台幣 */
+  const items = B.parts.map((pB,i)=>{
+    const pA = A.parts[i] || {reward:0, spend:0};
+    const m = pB.m, nm = m.sh || m.nm;
+    const th = m.threshold||0, cap = m.cap||0;
+    const capT = m.cur==='JPY' ? cap*S.rate : cap;
+    if(pB.off) return {nm, state:pB.off, now:0, plan:0};
+
+    const now = pB.reward - pA.reward;
+
+    /* 預期實得：假設門檻最終會達成，這一筆本身值多少 */
+    let plan;
+    if(m.mode==='step')            plan = pA.spend >= th ? 0 : (th>0 ? amtT*(cap/th) : 0);
+    else if(m.mode==='rate_monthly') plan = now;
+    else if(th>0 && pB.spend < th) plan = capT ? Math.min(amtT*m.rate, capT) : amtT*m.rate;
+    else                           plan = now;
+    if(capT) plan = Math.min(plan, Math.max(0, capT - pA.reward));
+    plan = Math.max(plan, now);
+
+    if(now > 0.5){
+      const cross = m.mode!=='step' && th>0 && pA.spend < th-0.5 && pB.spend >= th;
+      return {nm, state: cross?'cross':'on', now, plan};
+    }
+    if(capT && pA.reward >= capT - 0.5)   return {nm, state:'capped', now:0, plan:0};
+    if(m.mode==='step' && pA.spend >= th) return {nm, state:'got',    now:0, plan:0};
+    if(th && pB.spend < th) return {nm, state:'short', now:0, plan, cur:m.cur,
+        nominal: m.mode==='step' ? cap/th*100 : m.rate*100, need: th - pB.spend };
+    return {nm, state:'zero', now:0, plan:0};
+  });
+  const gNow  = items.reduce((a,x)=>a+x.now, 0);
+  const gPlan = items.reduce((a,x)=>a+x.plan, 0);
+  const den = amtT>0 ? amtT : 0;
+  return { items, gNow, gPlan,
+           pNow:  den? gNow/den*100  : 0,
+           pPlan: den? gPlan/den*100 : 0 };
+}
+
+const STATE_TXT = { capped:'已滿', got:'已達標', short:'未達門檻', unreg:'未登錄', offdate:'不在期間', zero:'無回饋' };
+
+function buildPrio(){
+  const w = document.getElementById('prio'); w.innerHTML='';
+  w.appendChild(el('div','ph','下一筆該刷哪張'));
+  const sc = el('div','scen');
+  SCEN.forEach(s=>{
+    const b = el('button', null, s.label);
+    b.setAttribute('aria-pressed', s.k===PR.scen);
+    b.onclick = ()=>{ PR.scen=s.k;
+      [...sc.children].forEach((x,i)=>x.setAttribute('aria-pressed', SCEN[i].k===PR.scen));
+      updatePrio(); };
+    sc.appendChild(b);
+  });
+  w.appendChild(sc);
+  const ct = el('div','pctl');
+  ct.appendChild(el('span',null,'這筆'));
+  const ai = el('input'); ai.type='number'; ai.inputMode='numeric'; ai.min='0'; ai.step='1000'; ai.value=PR.amt;
+  ai.oninput = ()=>{ PR.amt = Math.max(0, Number(ai.value)||0); updatePrio(); };
+  ct.appendChild(ai);
+  ct.appendChild(el('span',null,'JPY　'));
+  const di = el('input'); di.type='date'; di.value=PR.date;
+  di.oninput = ()=>{ PR.date = di.value || ymd(new Date()); updatePrio(); };
+  ct.appendChild(di);
+  w.appendChild(ct);
+  const mo = el('div','mode');
+  [['plan','預期實得'],['now','現在實得']].forEach(([k,lb])=>{
+    const b = el('button', null, lb);
+    b.setAttribute('aria-pressed', PR.mode===k);
+    b.onclick = ()=>{ PR.mode=k;
+      [...mo.children].forEach((x,j)=>x.setAttribute('aria-pressed', (j?'now':'plan')===PR.mode));
+      updatePrio(); };
+    mo.appendChild(b);
+  });
+  w.appendChild(mo);
+  w.appendChild(el('div','ranks'));
+  updatePrio();
+}
+
+function updatePrio(){
+  const w = document.getElementById('prio'); if(!w) return;
+  const box = w.querySelector('.ranks'); if(!box) return;
+  box.innerHTML='';
+  const scen = SCEN.find(s=>s.k===PR.scen);
+  const plan = PR.mode==='plan', den = PR.amt*S.rate;
+  const val = r => plan ? r.gPlan : r.gNow;
+  const rows = CARDS.map(c=>({c, ...breakdown(c, scen, PR.amt, PR.date)})).sort((a,b)=> val(b)-val(a));
+  rows.forEach((r,i)=>{
+    const g = val(r), pct = plan ? r.pPlan : r.pNow;
+    const row = el('div','rank'+(i===0 && g>0 ? ' top':'')+(g<=0?' dim':''));
+    const live = r.items.filter(x=> plan ? x.plan>0.5 : (x.state==='on'||x.state==='cross'));
+    const dead = r.items.filter(x=> !live.includes(x));
+    const chips = live.map(x=>{
+        const p = den? (plan?x.plan:x.now)/den*100 : 0;
+        if(x.state==='short') return `<span class="d">${x.nm} ${p.toFixed(1)}%・尚差 ${x.cur==='JPY'?jp(x.need):tw(x.need)}</span>`;
+        if(x.state==='cross') return `<span class="c">${x.nm} 跨門檻 ${p.toFixed(1)}%</span>`;
+        return `<span class="a">${x.nm} ${p.toFixed(1)}%</span>`;
+      }).join('<span class="op">＋</span>')
+      + (live.length && dead.length ? '<span class="op">｜</span>' : '')
+      + dead.map(x=> x.state==='short'
+          ? `<span class="b">${x.nm} 尚差 ${x.cur==='JPY'?jp(x.need):tw(x.need)}</span>`
+          : `<span class="b">${x.nm} ${STATE_TXT[x.state]}</span>`).join('');
+    const alt = plan
+      ? (r.gNow < g - 0.5 ? `<em class="alt">現在實得 ${r.pNow.toFixed(1)}%</em>` : '')
+      : (r.gPlan > g + 0.5 ? `<em class="pot">達標後 ${r.pPlan.toFixed(1)}%</em>` : '');
+    row.innerHTML =
+      `<span class="n">${i+1}</span>
+       <span class="nm2">${r.c.full.replace('永豐 MITSUI OUTLET PARK JCB 聯名卡','永豐三井 OUTLET 卡')}
+         <span class="bk">${chips || '<span class="b">此通路無回饋</span>'}</span></span>
+       <span class="pc">${pct.toFixed(1)}%<em>＋${tw(g)}</em>${alt}</span>`;
+    box.appendChild(row);
+  });
+  const tips=[];
+  if(scen.k==='donki' && PR.date > '2026-07-31') tips.push('唐吉訶德 30% <b>已於 7/31 結束</b>，這個日期只剩卡片本身的回饋。');
+  if(scen.k==='daikoku' && PR.date < '2026-08-01') tips.push('大國藥妝 30% <b>要 8/1 才開始計入</b>，把消費日改成 8 月看差別。');
+  if(scen.k==='donki' || scen.k==='daikoku')
+    tips.push('中信 uniopen <b>不是 JCB 卡</b>，疊不到 30% 活動，只有海外實體 11%（每月前 NT$6,250）。');
+  tips.push(PR.mode==='plan'
+    ? '<b>預期實得</b>：假設你這趟最後會把門檻刷到，這一筆值多少。虛線框那層就是「還沒達標但算進去了」，括號裡是尚差金額 — 如果那個數字你不打算刷完，就切到「現在實得」看。'
+    : '<b>現在實得</b>：只算這一筆立刻到手的部分，還沒達標的門檻一律不計。右邊灰字是達標後的數字。');
+  tips.push('灰色代表這張卡在此通路吃不到的層：已滿、已達標、未登錄或不在期間 — 刷到封頂就自動從式子掉出去，排名也會跟著掉。');
+  tips.push('橘色「跨門檻」= 這一筆剛好讓季度門檻達標、一次解鎖整包回饋，所以 % 特別高；那是真的，但只有這一筆吃得到。');
+  box.appendChild(el('div','pnote', tips.join('<br>')));
+}
+
+function buildAlerts(){
+  const w = document.getElementById('alerts'); w.innerHTML='';
+  const today = new Date(); today.setHours(0,0,0,0);
+  const days = d => Math.round((new Date(d+'T00:00:00') - today)/86400000);
+  const items = [];
+
+  const dq = days('2026-07-31');
+  if(dq >= 0){
+    const left = CARDS.filter(c=> S.cards[c.id].reg.donki && catSum(c.id,'donki') < 20000);
+    const txt = left.length
+      ? `<b>唐吉訶德還剩 ${dq} 天</b>（7/31 截止）。還沒刷滿 ¥20,000 的卡：${left.map(c=>c.short.replace('<br>','')).join('、')}。`
+      : `<b>唐吉訶德三張卡都已刷滿 ¥20,000</b>，共 ¥18,000 回饋到手，7/31 後就不用再刷了。`;
+    items.push([left.length?'hot':'good', txt, `${dq} 天`]);
+  }
+  if(days('2026-08-31') >= 0)
+    items.push(['', `<b>大國藥妝 8/1 才開始算</b>，8/31 前每卡刷滿 ¥20,000 各拿 ¥6,000（三張共 ¥18,000）。`, `8/1–8/31`]);
+  const dmj = days('2026-09-30');
+  if(dmj >= 0){
+    const on = CARDS.filter(c=>S.cards[c.id].reg.myjapan);
+    const sh = on.filter(c=> totalJPY(c.id) < 100000);
+    items.push([sh.length?'':'good', on.length===0
+      ? `MyJapan+ 全國 10% 沒有任何卡開著登錄狀態，回饋不會計入。`
+      : (sh.length
+        ? `<b>MyJapan+ 尚差門檻</b>：${sh.map(c=>c.short.replace('<br>','')+' 差 ¥'+num(100000-totalJPY(c.id))).join('、')}。三張獨立計算，各滿 ¥100,000 各回 ¥10,000。`
+        : `<b>MyJapan+ 登錄的 ${on.length} 張卡都已刷滿 ¥100,000</b>，共 ¥${num(on.length*10000)} 回饋到手。`),
+      `到 9/30`]);
+  }
+  const dg = days('2026-09-21');
+  if(dg > 0)
+    items.push(['cool', `三井卡 Q3 日韓泰加碼<b>要 9/21 10:00 才開放登錄</b>（限 3,000 名），9/30 就結算 — 先設提醒。`, `${dg} 天後`]);
+  const d4 = days('2026-10-02');
+  if(d4 > 0)
+    items.push(['cool', `永豐現金回饋卡 Q4 登錄 10/2 10:00 開放，額度重新計算。`, `${d4} 天後`]);
+
+  items.forEach(([cls,txt,d])=>{
+    w.appendChild(el('div','alert'+(cls?' '+cls:''), `<div>${txt}</div><div class="d">${d}</div>`));
+  });
+}
+
+function update(){
+  let J=0,T=0;
+  CARDS.forEach(c=>{
+    const P = PANEL[c.id], x = cardTotals(c.id), tj = totalJPY(c.id);
+    J+=x.j; T+=x.t;
+    P.sum.innerHTML =
+      `<div><div class="k">此卡預估回饋</div><div class="v">${tw(x.twd)}</div></div>
+       <div><div class="k">日圓部分</div><div class="v">${jp(x.j)}</div></div>
+       <div><div class="k">台幣部分</div><div class="v">${tw(x.t)}</div></div>`;
+
+    P.cbox.innerHTML='';
+    c.fields.forEach(f=>{
+      const s = catSum(c.id, f.k), n = S.cards[c.id].recs.filter(r=>r.k===f.k).length;
+      P.cbox.appendChild(el('div','cat'+(s?'':' z'),
+        `<span class="lb">${f.label}</span><span class="n">${n?n+' 筆':''}</span><span class="am">¥${num(s)}</span>`));
+    });
+    if(c.monthly){
+      const row = el('div','qrow');
+      row.innerHTML = `<div class="t">計算月份<em>加碼 8% 每月重算上限，切換看各月狀況</em></div>`;
+      const sel = el('select');
+      sel.style.cssText='font:inherit;font-size:14px;padding:7px 8px;border:1px solid var(--line);border-radius:9px;background:#fff';
+      monthList(c.id).forEach(mk=>{
+        const o = el('option', null, mk.replace('-','/')); o.value=mk;
+        if(mk===S.cards[c.id].m) o.selected=true; sel.appendChild(o);
+      });
+      sel.onchange = ()=>{ S.cards[c.id].m = sel.value; updateNumbers(); save(); };
+      row.appendChild(sel); P.cbox.appendChild(row);
+    }
+    if(c.quarter){
+      const row = el('div','qrow');
+      row.innerHTML = `<div class="t">${c.quarter.label}<em>${c.quarter.hint}</em></div>`;
+      const i = el('input'); i.type='number'; i.inputMode='numeric'; i.min='0'; i.step='1000';
+      i.placeholder='0'; i.value = S.cards[c.id].q || '';
+      i.oninput = ()=>{ S.cards[c.id].q = Math.max(0, Number(i.value)||0); updateNumbers(); save(); };
+      row.appendChild(i); P.cbox.appendChild(row);
+    }
+    P.cbox.appendChild(el('div','sumrow',
+      `<div class="t">日本消費總額</div><div class="v">${jp(tj)} <em>≈ ${tw(tj*S.rate)}</em></div>`
+      + (c.quarter ? '' : '')));
+    if(c.quarter) P.cbox.appendChild(el('div','sumrow',
+      `<div class="t">本季日韓泰累計</div><div class="v">${tw(tj*S.rate + (Number(S.cards[c.id].q)||0))}</div>`));
+
+    P.camps.innerHTML='';
+    c.campaigns.forEach(m=> P.camps.appendChild(campRow(m,c)) );
+  });
+  document.getElementById('tTotal').innerHTML = num(T + J*S.rate) + '<small>NT$</small>';
+  document.getElementById('tJpy').textContent = jp(J);
+  document.getElementById('tTwd').textContent = tw(T);
+  buildAlerts(); updatePrio();
+}
+/* 季度欄位打字時只更新數字，不重建輸入框 */
+function updateNumbers(){
+  const keep = document.activeElement;
+  let J=0,T=0;
+  CARDS.forEach(c=>{
+    const P=PANEL[c.id], x=cardTotals(c.id), tj=totalJPY(c.id);
+    J+=x.j; T+=x.t;
+    P.sum.innerHTML =
+      `<div><div class="k">此卡預估回饋</div><div class="v">${tw(x.twd)}</div></div>
+       <div><div class="k">日圓部分</div><div class="v">${jp(x.j)}</div></div>
+       <div><div class="k">台幣部分</div><div class="v">${tw(x.t)}</div></div>`;
+    const rows = P.cbox.querySelectorAll('.sumrow');
+    if(c.quarter && rows[1]) rows[1].querySelector('.v').textContent =
+      tw(tj*S.rate + (Number(S.cards[c.id].q)||0));
+    P.camps.innerHTML='';
+    c.campaigns.forEach(m=> P.camps.appendChild(campRow(m,c)) );
+  });
+  document.getElementById('tTotal').innerHTML = num(T + J*S.rate) + '<small>NT$</small>';
+  document.getElementById('tJpy').textContent = jp(J);
+  document.getElementById('tTwd').textContent = tw(T);
+  buildAlerts(); updatePrio();
+  if(keep && keep.focus) keep.focus();
+}
+
+/* ═══════════ 匯出／還原 ═══════════ */
+const bbox = () => document.getElementById('expBox');
+document.getElementById('expCsv').onclick = ()=>{
+  const labels = {};
+  CARDS.forEach(c=> c.fields.forEach(f=> labels[c.id+':'+f.k]=f.label ));
+  const rows = [['卡片','日期','類別','金額JPY','備註']];
+  CARDS.forEach(c=> [...S.cards[c.id].recs]
+    .sort((a,b)=>(a.d||'').localeCompare(b.d||''))
+    .forEach(r=> rows.push([c.full, r.d, labels[c.id+':'+r.k]||r.k, r.a, r.n||''])));
+  bbox().value = rows.map(r=>r.map(v=>{
+    const s=String(v); return /[",\n]/.test(s) ? '"'+s.replace(/"/g,'""')+'"' : s;
+  }).join(',')).join('\n');
+  bbox().focus(); bbox().select();
+};
+document.getElementById('expJson').onclick = ()=>{
+  bbox().value = JSON.stringify(S);
+  bbox().focus(); bbox().select();
+};
+document.getElementById('impJson').onclick = ()=>{
+  const t = bbox().value.trim();
+  if(!t){ toast('請先貼上備份碼'); return; }
+  try{
+    const p = JSON.parse(t);
+    if(!p.cards) throw 0;
+    apply(p); document.getElementById('rate').value = S.rate;
+    buildPanels(); update(); save(); toast('已還原');
+  }catch(e){ toast('備份碼格式不對'); }
+};
+
+/* ── Google Sheets 同步 ── */
+const syEnv = document.getElementById('syEnv');
+if(syEnv) syEnv.innerHTML = IN_SANDBOX
+  ? '<b style="color:#B45309">現在是 Claude 預覽視窗，連不到 Google —— 網址可以先貼著存起來，實際同步要到下載的檔案或網頁空間上才會生效。</b>'
+  : '';
+const syUrl = document.getElementById('syUrl'), syMsg = document.getElementById('syMsg');
+syUrl.value = S.sync.url;
+if(CFG_URL){ syUrl.value = CFG_URL; syUrl.disabled = true; }
+function syRemember(){ if(!CFG_URL){ S.sync.url = syUrl.value.trim(); save(); } }
+syUrl.onchange = syRemember;
+function syNote(t, cls){ syMsg.textContent = t; syMsg.className = 'ss' + (cls?' '+cls:''); }
+
+async function syCall(action, payload, quiet){
+  syRemember();
+  const syNoteQ = quiet ? function(){} : syNote;
+  if(!S.sync.url){ syNoteQ('請先貼上 Apps Script 網址。','err'); return null; }
+  if(!/^https:\/\/script\.google\.com\/macros\/s\/.+\/exec/.test(S.sync.url)){
+    syNoteQ('網址看起來不對 — 應該是 https://script.google.com/macros/s/…/exec','err'); return null; }
+  syNoteQ('連線中…');
+  try{
+    const res = await fetch(S.sync.url, {
+      method:'POST', redirect:'follow',
+      body: JSON.stringify(Object.assign({action, token:S.sync.token}, payload||{}))
+    });
+    const txt = await res.text();
+    let j; try{ j = JSON.parse(txt); }catch(e){
+      syNoteQ('回傳的不是預期格式，通常是「誰可以存取」沒設成「所有人」，或部署後沒建立新版本。','err'); return null; }
+    if(!j.ok){ syNoteQ('試算表回報：'+(j.error||'未知錯誤'),'err'); return null; }
+    return j;
+  }catch(e){
+    syNoteQ(IN_SANDBOX
+      ? '在 Claude 的預覽視窗裡無法連線到 Google（沙箱限制，不是你設定錯）。請下載這個檔案、或放到網頁空間後再測同步。'
+      : '連不上試算表（可能是沒網路）。資料已存在這台裝置，有網路時會自動補傳。','err'); return null;
+  }
+}
+let syT, syBusy=false;
+function autoSync(){
+  if(!S.sync.url) return;
+  clearTimeout(syT);
+  syT = setTimeout(async ()=>{
+    if(syBusy) return; syBusy = true;
+    setBar('同步中…');
+    const j = await syCall('push', {state:S}, true);
+    setBar(j ? '已同步到試算表 · '+j.at : '暫時無法同步（資料已存在手機裡，之後會自動補上）');
+    syBusy = false;
+  }, 2500);
+}
+function setBar(t){
+  const b = document.getElementById('syBar'); if(b) b.textContent = t;
+  if(syMsg && syMsg.textContent==='') syMsg.textContent = t;
+}
+
+document.getElementById('syLink').onclick = ()=>{
+  syRemember();
+  const u = S.sync.url;
+  if(!u){ syNote('請先填上面的試算表網址。','err'); return; }
+  let base = (document.getElementById('syBase').value || '').trim()
+             || (location.protocol.startsWith('http') ? location.href.split('#')[0] : '');
+  if(!base){ syNote('請填頁面網址（本機開啟的檔案沒有網址可用）。','err'); return; }
+  document.getElementById('expBox').value = base.split('#')[0] + '#s=' + hashFromUrl(u);
+  document.getElementById('expBox').focus();
+  document.getElementById('expBox').select();
+  syNote('連結已產生在下方框中，長按全選複製傳給對方。','ok');
+};
+
+document.getElementById('syPush').onclick = async ()=>{
+  const j = await syCall('push', {state:S});
+  if(j){ syNote(`已上傳 ${j.rows} 筆紀錄（${j.at}）。`,'ok'); setBar('已同步到試算表 · '+j.at); }
+};
+document.getElementById('syPull').onclick = async ()=>{
+  if(!confirm('從試算表讀回，會蓋掉這台手機目前的紀錄。確定嗎？')) return;
+  const j = await syCall('pull');
+  if(!j) return;
+  if(!j.state){ syNote('試算表上還沒有資料，請先同步一次。','err'); return; }
+  const keepSync = S.sync;
+  apply(j.state); S.sync = keepSync;
+  document.getElementById('rate').value = S.rate;
+  buildPanels(); update(); save();
+  syNote('已從試算表還原。','ok');
+};
+
+document.getElementById('today').textContent =
+  new Date().toLocaleDateString('zh-TW',{year:'numeric',month:'long',day:'numeric',weekday:'long'})
+  + '　·　自動儲存';
+
+document.getElementById('reset').onclick = ()=>{
+  if(!confirm('清空所有刷卡紀錄？（登錄狀態會保留）')) return;
+  CARDS.forEach(c=>{ S.cards[c.id].recs=[]; S.cards[c.id].q=0; });
+  buildPanels(); update(); save();
+};
+
+(async function init(){
+  await load();
+  const sw = document.getElementById('storeWhere');
+  if(sw) sw.textContent = '儲存位置：' + (STORE_MODE==='記憶體'
+      ? '尚未存檔（開始輸入後自動偵測）' : STORE_MODE==='Claude' ? 'Claude 儲存空間' : '這台裝置的瀏覽器');
+  const ri = document.getElementById('rate');
+  ri.value = S.rate;
+  ri.oninput = ()=>{ S.rate = Number(ri.value)||R_DEFAULT; updateNumbers(); save(); };
+  buildTabs(); buildPanels(); buildPrio(); update();
+  if(S.sync.url){
+    setBar('正在取得試算表上的資料…');
+    const j = await syCall('pull', null, true);
+    if(j && j.state && Number(j.state.t||0) > Number(S.t||0)){
+      const keep = S.sync;
+      apply(j.state); S.sync = keep;
+      document.getElementById('rate').value = S.rate;
+      buildPanels(); update();
+      setBar('已載入試算表上的最新資料');
+    }else if(j){
+      setBar('已連接試算表，輸入後會自動同步');
+      if(Number(S.t||0) > Number((j.state||{}).t||0)) autoSync();
+    }else{
+      setBar(IN_SANDBOX ? 'Claude 預覽視窗不能連外部網站，同步請在下載後或網頁空間上使用'
+                        : '目前連不上試算表（資料仍會存在這台裝置，有網路時自動補傳）');
+    }
+  }
+})();
+</script>
