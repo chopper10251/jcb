@@ -327,22 +327,8 @@ const JCB = {
            '登錄前的消費不計。實體卡或 Apple Pay／Google Pay／QUICPay 皆可，其他行動支付不算。',
            '一張卡的消費不會幫另一張墊門檻，<b>集中刷一張比分散刷三張容易達標</b>。']
   },
-  fukuoka: {
-    k:'fukuoka', tag:'jcb', nm:'MyJapan+ 福岡指定百貨 10%', sh:'福岡百貨',
-    cond:'單一百貨累計滿 ¥20,000 → 回饋 ¥2,000',
-    cur:'JPY', src:'fukuoka', mode:'step', threshold:20000, cap:2000, win:['2026-07-01','2026-09-30'],
-    reg:{ need:true, label:'需事前登錄', when:'透過 MyJapan+ APP 登錄',
-          link:'https://www.specialoffers.jcb/zh-tw/promotion/nowonjapan/', deadline:'2026-09-30' },
-    notes:['適用：博多阪急、JR 博多 CITY、LaLaport 福岡。<b>以「單一百貨」累計</b>，逛兩家不能相加 — 記錄時請只算金額最高的那一家。']
-  },
-  sapporo: {
-    k:'sapporo', tag:'jcb', nm:'MyJapan+ 札幌指定百貨 10%', sh:'札幌百貨',
-    cond:'單一百貨累計滿 ¥20,000 → 回饋 ¥2,000',
-    cur:'JPY', src:'sapporo', mode:'step', threshold:20000, cap:2000, win:['2026-07-01','2026-09-30'],
-    reg:{ need:true, label:'需事前登錄', when:'透過 MyJapan+ APP 登錄',
-          link:'https://www.specialoffers.jcb/zh-tw/promotion/nowonjapan/', deadline:'2026-09-30' },
-    notes:['適用：大丸札幌、札幌 PARCO、札幌三越＆丸井今井札幌本店、MITSUI OUTLET PARK 札幌北広島。同樣<b>以單一百貨累計</b>。']
-  },
+
+
   donki: {
     k:'donki', tag:'jcb', nm:'唐吉訶德 最高 30%', sh:'唐吉訶德',
     cond:'唐吉訶德累計滿 ¥20,000 → 回饋 ¥6,000（每卡上限 ¥6,000）',
@@ -359,7 +345,8 @@ const JCB = {
     reg:{ need:true, label:'需事前登錄', when:'消費 8/1–8/31 · 登錄至 8/31 · 限量 15,000 張',
           link:'https://www.specialoffers.jcb/zh-tw/campaign/detail/daikokudrug/93844/', deadline:'2026-08-31' },
     notes:['<b>8/1 才開始算</b>，7 月在大國藥妝刷的不計入這個活動（但仍算進日本總消費）。',
-           '三張卡各自登錄各自算，每卡上限 ¥6,000，一張刷滿 ¥20,000 就換卡。']
+           '三張卡各自登錄各自算，每卡上限 ¥6,000，一張刷滿 ¥20,000 就換卡。',
+           '<b>東京門市</b>：新宿（歌舞伎町一番街店、西新宿一丁目店、西新宿店、歌舞伎町2丁目店、新宿東口店）、上野御徒町（上野アメ横店、御徒町店）、銀座（七丁目店、一丁目店）。']
   }
 };
 
@@ -368,11 +355,9 @@ const CARDS = [
     id:'sinopac', short:'永豐<br>現金回饋', full:'永豐現金回饋 JCB 卡', accent:'#C2410C',
     tagline:'日本日幣消費屬「特選通路」，基本 2% ＋加碼 3%，再加每季滿額 5%。',
     fields:[
+      {k:'other',  label:'一般消費', hint:'藥妝、餐飲、交通、百貨…所有其他日本消費'},
       {k:'donki',  label:'唐吉訶德'},
-      {k:'daikoku',label:'大國藥妝'},
-      {k:'fukuoka',label:'福岡指定百貨'},
-      {k:'sapporo',label:'札幌指定百貨'},
-      {k:'other',  label:'其他日本消費'}
+      {k:'daikoku',label:'大國藥妝', hint:'東京：新宿／上野御徒町／銀座'}
     ],
     quarter:{ label:'本季其他日／韓／泰消費', hint:'同季已刷、但不在上面紀錄裡的實體消費（NT$）' },
     campaigns:[
@@ -396,7 +381,7 @@ const CARDS = [
         notes:['滿 NT$20,000 就直接封頂 NT$1,000，<b>刷再多也不會增加</b>，超額請換卡刷。',
                '限實體店面、非台幣結算；LINE Pay／街口等第三方支付不算。Q3 消費期間 7/1–9/30，約 11 月回饋。',
                '<b>Q4 要重新登錄</b>（10/2 開放），額度也重新計算。'] },
-      JCB.myjapan, JCB.fukuoka, JCB.sapporo, JCB.donki, JCB.daikoku
+      JCB.myjapan, JCB.donki, JCB.daikoku
     ],
     links:[['永豐現金回饋 JCB 卡','https://bank.sinopac.com/sinopacbt/personal/credit-card/introduction/bankcard/cashcardJCB.html']]
   },
@@ -404,12 +389,9 @@ const CARDS = [
     id:'taishin', short:'台新<br>Richart', full:'台新 Richart JCB 卡', accent:'#0F766E',
     tagline:'主力靠「玩旅刷」海外 3.3% 無上限，再疊 JCB 官方活動。',
     fields:[
-      {k:'isetan', label:'三越伊勢丹（3 店）', hint:'新宿／日本橋本店／銀座'},
+      {k:'other',  label:'一般消費', hint:'藥妝、餐飲、交通、百貨…所有其他日本消費'},
       {k:'donki',  label:'唐吉訶德'},
-      {k:'daikoku',label:'大國藥妝'},
-      {k:'fukuoka',label:'福岡指定百貨'},
-      {k:'sapporo',label:'札幌指定百貨'},
-      {k:'other',  label:'其他日本消費'}
+      {k:'daikoku',label:'大國藥妝', hint:'東京：新宿／上野御徒町／銀座'}
     ],
     campaigns:[
       { k:'wanlv', tag:'own', nm:'玩旅刷 海外 3.3%', sh:'玩旅刷',
@@ -419,13 +401,7 @@ const CARDS = [
         notes:['<b>每天只能切換一次方案</b>，出國前先切好。沒設自動扣繳只有 LEVEL 1（加碼 1.3%）。',
                '每期帳單加碼回饋的消費金額以「永久信用額度＋NT$30 萬」為限，超過只給 0.3%。',
                '若改走「Pay 著刷」用台新 Pay+ 綁 PayPay／LAWSON／BicCamera 是 3.8% ＋免 1.5% 手續費，但<b>與玩旅刷只能擇一</b>。'] },
-      { k:'isetan', tag:'own', nm:'三越伊勢丹 最高 5%', sh:'三越伊勢丹',
-        cond:'指定 3 店日圓消費 5%，回饋上限 ¥30,000，免登錄',
-        cur:'JPY', src:'isetan', mode:'rate', rate:0.05, cap:30000,
-        reg:{ need:false, label:'免登錄' },
-        notes:['限伊勢丹新宿店／日本橋三越本店／銀座三越店，實體卡或 Apple Pay 綁 JCB。',
-               '<b>官網條款目前只列到 2026/6/30 的交易清算</b>，下半年是否延續請先在台新頁面確認再刷。'] },
-      JCB.myjapan, JCB.fukuoka, JCB.sapporo, JCB.donki, JCB.daikoku
+      JCB.myjapan, JCB.donki, JCB.daikoku
     ],
     links:[['台新 JCB 卡獨享優惠','https://www.taishinbank.com.tw/TSB/personal/credit/intro/overview/future/7eb4de18-825c-11f0-b432-0050568c09e3']]
   },
@@ -433,11 +409,9 @@ const CARDS = [
     id:'mitsui', short:'永豐<br>三井 OUTLET', full:'永豐 MITSUI OUTLET PARK JCB 聯名卡', accent:'#4338CA',
     tagline:'卡本身回饋低，價值在日本三井系商場的旅客禮遇＋每季滿 3 萬加碼。',
     fields:[
+      {k:'other',  label:'一般消費', hint:'藥妝、餐飲、交通、百貨…所有其他日本消費'},
       {k:'donki',  label:'唐吉訶德'},
-      {k:'daikoku',label:'大國藥妝'},
-      {k:'fukuoka',label:'福岡指定百貨'},
-      {k:'sapporo',label:'札幌指定百貨'},
-      {k:'other',  label:'其他日本消費'}
+      {k:'daikoku',label:'大國藥妝', hint:'東京：新宿／上野御徒町／銀座'}
     ],
     quarter:{ label:'本季其他日／韓／泰消費', hint:'同季已刷的實體消費（NT$）' },
     campaigns:[
@@ -459,8 +433,10 @@ const CARDS = [
         reg:{ need:false, label:'現場出示' },
         notes:['到指定商場的「外國旅客服務中心」出示聯名卡＋QR Code 兌換，<b>每人每日限一次、購物前先去換</b>。',
                '<b>7/1–9/30 期間 ¥500 購物券 2 倍贈（最多 4 張）</b>；每張需單筆滿 ¥5,000 使用、限當日、一次一張。10 月起門檻升為 ¥10,000。',
-               '適用：MITSUI OUTLET PARK（札幌北廣島、仙台港、入間、幕張、木更津、多摩南大澤、橫濱港灣、北陸小矢部、長島、滋賀龍王、倉敷、大阪門真、神戶、岡崎）、LaLaport（東京灣、豐洲、EXPOCITY、福岡、門真、名古屋港）、DiverCity Tokyo、LAZONA 川崎、COREDO 室町。'] },
-      JCB.myjapan, JCB.fukuoka, JCB.sapporo, JCB.donki, JCB.daikoku
+               '<b>東京市區走得到</b>：COREDO 室町（日本橋）、DiverCity Tokyo（台場）、LaLaport 豐洲、LaLaport 東京灣（船橋）。',
+           '<b>近郊一日來回</b>：LAZONA 川崎、MOP 多摩南大澤、MOP 橫濱港灣、MOP 幕張、MOP 木更津、MOP 入間。',
+           '其他地區（札幌北廣島、仙台港、大阪門真、神戶、名古屋港、福岡…）這趟用不到。'] },
+      JCB.myjapan, JCB.donki, JCB.daikoku
     ],
     links:[['永豐三井聯名卡','https://bank.sinopac.com/sinopacBT/personal/credit-card/introduction/co-brand/mitsui-outlet-park-card.html']]
   },
@@ -469,11 +445,9 @@ const CARDS = [
     tagline:'非 JCB → 疊不到 JCB 官方活動。強在小額：海外實體前 NT$6,250 吃 11%，之後掉回 3%。',
     monthly:true,
     fields:[
+      {k:'other',  label:'一般消費', hint:'藥妝、餐飲、交通、百貨…所有其他日本消費'},
       {k:'donki',  label:'唐吉訶德'},
-      {k:'daikoku',label:'大國藥妝'},
-      {k:'fukuoka',label:'福岡指定百貨'},
-      {k:'sapporo',label:'札幌指定百貨'},
-      {k:'other',  label:'其他日本消費'}
+      {k:'daikoku',label:'大國藥妝', hint:'東京：新宿／上野御徒町／銀座'}
     ],
     campaigns:[
       { k:'base3', tag:'own', nm:'海外實體 3%', sh:'海外實體',
@@ -560,8 +534,11 @@ function apply(p){
   if(p.sync) S.sync = {url:CFG_URL || p.sync.url || '', token:SHEET_TOKEN || p.sync.token || ''};
   for(const id in S.cards){
     const src = p.cards[id]; if(!src) continue;
+    const okKeys = (CARDS.find(c=>c.id===id)||{fields:[]}).fields.map(f=>f.k);
     if(Array.isArray(src.recs)) S.cards[id].recs = src.recs.map(r=>({
-      id: r.id||++uid, d:r.d||'', k:r.k||'other', a:Number(r.a)||0, n:r.n||'' }));
+      id: r.id||++uid, d:r.d||'',
+      k: okKeys.includes(r.k) ? r.k : 'other',      /* 已移除的分類併入「其他日本消費」 */
+      a: Number(r.a)||0, n:r.n||'' }));
     S.cards[id].q = Number(src.q)||0;
     if(src.m) S.cards[id].m = src.m;
     if(src.reg) for(const k in S.cards[id].reg)
