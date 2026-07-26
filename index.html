@@ -62,11 +62,16 @@
     border-radius:14px;padding:14px 14px 12px}
   .cardhead h2{margin:0;font-size:17px;letter-spacing:-.02em}
   .cardhead p{margin:5px 0 0;font-size:12.5px;color:var(--ink2)}
-  .cardsum{display:flex;gap:8px;margin-top:11px;padding-top:10px;border-top:1px solid var(--line2)}
-  .cardsum div{flex:1}
-  .cardsum .k{font:600 10px var(--mono);letter-spacing:.1em;color:var(--ink3);text-transform:uppercase}
+  .cardsum{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:11px;
+    padding-top:10px;border-top:1px solid var(--line2)}
+  @media (min-width:470px){ .cardsum{grid-template-columns:repeat(4,1fr)} }
+  .cardsum .k{font:600 10px var(--mono);letter-spacing:.08em;color:var(--ink3);text-transform:uppercase}
   .cardsum .v{font-family:var(--mono);font-size:16px;font-variant-numeric:tabular-nums;margin-top:2px;
-    color:var(--accent);font-weight:600}
+    color:var(--accent);font-weight:600;line-height:1.25}
+  .cardsum .v.sp{color:var(--ink)}
+  .cardsum .v.sm{font-size:13.5px;font-weight:500}
+  .cardsum .v em{display:block;font-style:normal;font-size:10.5px;color:var(--ink3);font-weight:400;
+    margin-top:1px}
 
   h3.sec{font:600 10.5px var(--mono);letter-spacing:.14em;color:var(--ink3);text-transform:uppercase;
     margin:22px 4px 8px;display:flex;align-items:center;gap:8px}
@@ -195,6 +200,7 @@
   .bk span{font:600 10.5px/1.5 var(--mono);padding:2px 6px;border-radius:5px;white-space:nowrap}
   .bk .a{background:#E9F6EE;color:#15803D}
   .bk .c{background:#FEF3E2;color:#9A5B0B}
+  .bk .c b{font-weight:400;opacity:.75}
   .bk .d{background:#FFFAF3;color:#B45309;border:1px dashed #EFCFA4;padding:1px 5px}
   .bk .b{background:#F2F3F5;color:#9BA3AF}
   .bk .op{align-self:center;color:var(--ink3);font:600 10px var(--mono);padding:0 1px}
@@ -830,14 +836,13 @@ function breakdown(c, scen, amt, d){
     if(capT) plan = Math.min(plan, Math.max(0, capT - pA.reward));
     plan = Math.max(plan, now);
 
-    if(now > 0.5){
-      const cross = m.mode!=='step' && th>0 && pA.spend < th-0.5 && pB.spend >= th;
-      return {nm, state: cross?'cross':'on', now, plan};
-    }
+    /* 這層原本的名目回饋率；實際算出來比它高，代表是「補上最後一段門檻」的那一筆 */
+    const nom = m.mode==='step' ? (th>0 ? cap/th*100 : 0) : m.rate*100;
+    if(now > 0.5) return {nm, state:'on', now, plan, nom};
     if(capT && pA.reward >= capT - 0.5)   return {nm, state:'capped', now:0, plan:0};
     if(m.mode==='step' && pA.spend >= th) return {nm, state:'got',    now:0, plan:0};
     if(th && pB.spend < th) return {nm, state:'short', now:0, plan, cur:m.cur,
-        nominal: m.mode==='step' ? cap/th*100 : m.rate*100, need: th - pB.spend };
+        nom, nominal: nom, need: th - pB.spend };
     return {nm, state:'zero', now:0, plan:0};
   });
   const gNow  = items.reduce((a,x)=>a+x.now, 0);
@@ -898,12 +903,13 @@ function updatePrio(){
   rows.forEach((r,i)=>{
     const g = val(r), pct = plan ? r.pPlan : r.pNow;
     const row = el('div','rank'+(i===0 && g>0 ? ' top':'')+(g<=0?' dim':''));
-    const live = r.items.filter(x=> plan ? x.plan>0.5 : (x.state==='on'||x.state==='cross'));
+    const live = r.items.filter(x=> plan ? x.plan>0.5 : x.now>0.5);
     const dead = r.items.filter(x=> !live.includes(x));
     const chips = live.map(x=>{
         const p = den? (plan?x.plan:x.now)/den*100 : 0;
         if(x.state==='short') return `<span class="d">${x.nm} ${p.toFixed(1)}%・尚差 ${x.cur==='JPY'?jp(x.need):tw(x.need)}</span>`;
-        if(x.state==='cross') return `<span class="c">${x.nm} 跨門檻 ${p.toFixed(1)}%</span>`;
+        if(x.nom!=null && p > x.nom + 0.05)
+          return `<span class="c">${x.nm} 跨門檻 ${p.toFixed(1)}%<b>（本來 ${x.nom.toFixed(x.nom%1?1:0)}%）</b></span>`;
         return `<span class="a">${x.nm} ${p.toFixed(1)}%</span>`;
       }).join('<span class="op">＋</span>')
       + (live.length && dead.length ? '<span class="op">｜</span>' : '')
@@ -929,7 +935,7 @@ function updatePrio(){
     ? '<b>預期實得</b>：假設你這趟最後會把門檻刷到，這一筆值多少。虛線框那層就是「還沒達標但算進去了」，括號裡是尚差金額 — 如果那個數字你不打算刷完，就切到「現在實得」看。'
     : '<b>現在實得</b>：只算這一筆立刻到手的部分，還沒達標的門檻一律不計。右邊灰字是達標後的數字。');
   tips.push('灰色代表這張卡在此通路吃不到的層：已滿、已達標、未登錄或不在期間 — 刷到封頂就自動從式子掉出去，排名也會跟著掉。');
-  tips.push('橘色「跨門檻」= 這一筆剛好讓季度門檻達標、一次解鎖整包回饋，所以 % 特別高；那是真的，但只有這一筆吃得到。');
+  tips.push('橘色「跨門檻」= 這一筆補上最後一段門檻，整包回饋一次入帳，所以 % 會遠高於原本的比率（括號裡是原本的 %）。<b>數字是真的，但只有這一筆吃得到</b>，下一筆就回到平常的比率。');
   box.appendChild(el('div','pnote', tips.join('<br>')));
 }
 
@@ -978,9 +984,10 @@ function update(){
     const P = PANEL[c.id], x = cardTotals(c.id), tj = totalJPY(c.id);
     J+=x.j; T+=x.t;
     P.sum.innerHTML =
-      `<div><div class="k">此卡預估回饋</div><div class="v">${tw(x.twd)}</div></div>
-       <div><div class="k">日圓部分</div><div class="v">${jp(x.j)}</div></div>
-       <div><div class="k">台幣部分</div><div class="v">${tw(x.t)}</div></div>`;
+      `<div><div class="k">目前花費</div><div class="v sp">${jp(tj)}<em>≈ ${tw(tj*S.rate)}</em></div></div>
+       <div><div class="k">此卡預估回饋</div><div class="v">${tw(x.twd)}</div></div>
+       <div><div class="k">日圓回饋</div><div class="v sm">${jp(x.j)}</div></div>
+       <div><div class="k">台幣回饋</div><div class="v sm">${tw(x.t)}</div></div>`;
 
     P.cbox.innerHTML='';
     c.fields.forEach(f=>{
@@ -1030,9 +1037,10 @@ function updateNumbers(){
     const P=PANEL[c.id], x=cardTotals(c.id), tj=totalJPY(c.id);
     J+=x.j; T+=x.t;
     P.sum.innerHTML =
-      `<div><div class="k">此卡預估回饋</div><div class="v">${tw(x.twd)}</div></div>
-       <div><div class="k">日圓部分</div><div class="v">${jp(x.j)}</div></div>
-       <div><div class="k">台幣部分</div><div class="v">${tw(x.t)}</div></div>`;
+      `<div><div class="k">目前花費</div><div class="v sp">${jp(tj)}<em>≈ ${tw(tj*S.rate)}</em></div></div>
+       <div><div class="k">此卡預估回饋</div><div class="v">${tw(x.twd)}</div></div>
+       <div><div class="k">日圓回饋</div><div class="v sm">${jp(x.j)}</div></div>
+       <div><div class="k">台幣回饋</div><div class="v sm">${tw(x.t)}</div></div>`;
     const rows = P.cbox.querySelectorAll('.sumrow');
     if(c.quarter && rows[1]) rows[1].querySelector('.v').textContent =
       tw(tj*S.rate + (Number(S.cards[c.id].q)||0));
