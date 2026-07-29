@@ -226,6 +226,25 @@
   .reserve .rn{background:#FDECEC;color:#B91C1C}
   .reserve .rn b{font-family:var(--mono);font-weight:600}
   .reserve .rz{background:#E9F6EE;color:var(--ok)}
+  .rank.hitrow{position:relative;z-index:1;background:#F3FCF6;border-top-color:transparent;
+    border-radius:12px;margin:5px 7px;animation:glow 1.9s ease-in-out infinite}
+  @keyframes glow{
+    0%,100%{box-shadow:0 0 0 1.5px rgba(21,128,61,.45), 0 0 7px rgba(21,128,61,.18)}
+    50%    {box-shadow:0 0 0 2px   rgba(21,128,61,.95), 0 0 17px rgba(21,128,61,.45)}
+  }
+  .rank.hitrow .n{background:var(--ok);color:#fff}
+  .hb{display:inline-block;font:700 9.5px var(--mono);letter-spacing:.06em;background:var(--ok);
+    color:#fff;padding:2px 6px;border-radius:5px;margin-left:6px;vertical-align:2px;white-space:nowrap}
+  .hits:empty{display:none}
+  .hit{display:flex;gap:9px;align-items:flex-start;padding:10px 12px;background:#EDF8F1;
+    border-top:1px solid var(--line2);box-shadow:inset 3px 0 0 var(--ok)}
+  .hit .hi{font:700 9.5px var(--mono);letter-spacing:.1em;background:var(--ok);color:#fff;
+    padding:3px 6px;border-radius:5px;margin-top:1px;flex:none}
+  .hit b{font-size:12.5px;color:#14532D;font-weight:600;display:block;line-height:1.4}
+  .hit em{font-style:normal;display:block;font-size:11px;color:#3F7355;margin-top:2px;line-height:1.45}
+  .hitnote{padding:8px 12px;background:#EDF8F1;font-size:11px;color:#3F7355;line-height:1.5;
+    box-shadow:inset 3px 0 0 var(--ok)}
+  .hitnote b{color:#14532D}
   .pnote{padding:9px 12px;background:#F7F9FB;border-top:1px solid var(--line2);
     font-size:11px;color:var(--ink3);line-height:1.5}
   .pnote b{color:var(--warn)}
@@ -237,7 +256,8 @@
     color:#fff;font:600 11.5px var(--mono);padding:7px 14px;border-radius:20px;opacity:0;
     transition:opacity .2s;pointer-events:none;z-index:20}
   .saved.show{opacity:.92}
-  @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+  @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}
+    .rank.hitrow{box-shadow:0 0 0 2px var(--ok)}}
 </style>
 
 <div class="wrap">
@@ -894,8 +914,11 @@ function breakdown(c, scen, amt, d){
     const amtNative = (m.cur==='JPY' && m.src!=='total_twd' && m.src!=='q_twd' && m.src!=='m_twd') ? amt : amtT;
     const reachedAfter = th<=0 || (priorNative + amtNative) >= th;
     const nom = nomRate*100;
+    /* 這一筆剛好跨過門檻：整包回饋從「可能拿不到」變成「確定入袋」 */
+    const hits = th>0 && priorNative < th && (priorNative + amtNative) >= th;
 
-    if(reachedAfter) return {nm, state:'on', now:money, plan:money, nom};
+    if(reachedAfter) return {nm, state:'on', now:money, plan:money, nom,
+                             hits, pot:cap, potT:capT, cur:m.cur, over:priorNative + amtNative - th};
     /* 這筆還跨不過門檻：現在拿不到，但補滿後就能拿 */
     return {nm, state:'short', now:0, plan:money, nom, nominal:nom,
             cur:m.cur, need: th - priorNative - amtNative };
@@ -944,6 +967,7 @@ function buildPrio(){
   });
   w.appendChild(mo);
   w.appendChild(el('div','reserves'));
+  w.appendChild(el('div','hits'));
   w.appendChild(el('div','ranks'));
   updatePrio();
 }
@@ -958,7 +982,8 @@ function updatePrio(){
   const rows = CARDS.map(c=>({c, ...breakdown(c, scen, PR.amt, PR.date)})).sort((a,b)=> val(b)-val(a));
   rows.forEach((r,i)=>{
     const g = val(r), pct = plan ? r.pPlan : r.pNow;
-    const row = el('div','rank'+(i===0 && g>0 ? ' top':'')+(g<=0?' dim':''));
+    const hitItems = r.items.filter(x=>x.hits);
+    const row = el('div','rank'+(i===0 && g>0 ? ' top':'')+(g<=0?' dim':'')+(hitItems.length?' hitrow':''));
     const live = r.items.filter(x=> plan ? x.plan>0.5 : x.now>0.5);
     const dead = r.items.filter(x=> !live.includes(x));
     const chips = live.map(x=>{
@@ -976,7 +1001,8 @@ function updatePrio(){
       : (r.gPlan > g + 0.5 ? `<em class="pot">達標後 ${r.pPlan.toFixed(1)}%</em>` : '');
     row.innerHTML =
       `<span class="n">${i+1}</span>
-       <span class="nm2">${r.c.full.replace('永豐 MITSUI OUTLET PARK JCB 聯名卡','永豐三井 OUTLET 卡')}
+       <span class="nm2">${r.c.full.replace('永豐 MITSUI OUTLET PARK JCB 聯名卡','永豐三井 OUTLET 卡')}${
+         hitItems.length ? `<span class="hb">${hitItems.map(x=>x.nm).join('・')} 達標</span>` : ''}
          <span class="bk">${chips || '<span class="b">此通路無回饋</span>'}</span></span>
        <span class="pc">${pct.toFixed(1)}%<em>＋${tw(g)}</em>${alt}</span>`;
     box.appendChild(row);
@@ -1006,6 +1032,25 @@ function updatePrio(){
          <div class="rl">${parts.join('')}</div>`;
       rv.appendChild(d);
     });
+  }
+
+  /* 達標提醒：這一筆能讓哪張卡的哪個活動跨過門檻 */
+  const hv = w.querySelector('.hits'); if(hv) hv.innerHTML='';
+  if(hv){
+    const list = [];
+    rows.forEach(r=> r.items.filter(x=>x.hits).forEach(x=> list.push({c:r.c, x})) );
+    list.sort((a,b)=> b.x.potT - a.x.potT);
+    list.forEach(({c,x})=>{
+      const nm = c.short.replace('<br>','');
+      const amtTxt = x.cur==='JPY' ? jp(x.pot) : tw(x.pot);
+      const d = el('div','hit');
+      d.innerHTML = `<span class="hi">達標</span>
+        <div><b>刷「${nm}」這筆剛好讓 ${x.nm} 達標</b>
+        <em>整包 ${amtTxt} 確定入袋${x.over>0 ? `　超出門檻 ${x.cur==='JPY'?jp(x.over):tw(x.over)}，這部分沒有加成` : ''}</em></div>`;
+      hv.appendChild(d);
+    });
+    if(list.length) hv.appendChild(el('div','hitnote',
+      '門檻沒達成的話，這個活動<b>一毛都拿不到</b> — 所以就算排名不是第一，優先把差一點的門檻補完通常比較划算。'));
   }
 
   const tips=[];
