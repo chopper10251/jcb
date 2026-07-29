@@ -210,6 +210,21 @@
   .rank .pc em{font-style:normal;display:block;font-size:10.5px;color:var(--ink3);font-weight:400}
   .rank .pc em.pot{color:#B45309;margin-top:2px}
   .rank .pc em.alt{color:var(--ink3);margin-top:2px}
+  .reserves:empty{display:none}
+  .reserve{padding:10px 12px;border-top:1px solid var(--line2);background:#FFFCF7}
+  .reserve.soon{background:#F8F9FB}
+  .reserve .rt{font-size:11.5px;color:var(--warn);font-weight:600;margin-bottom:6px}
+  .reserve.soon .rt{color:var(--ink2)}
+  .reserve .rt i{font-style:normal;font-size:10.5px;font-weight:600;color:var(--ink3);
+    background:#EDEFF3;padding:2px 6px;border-radius:5px}
+  .reserve .rt em{display:block;font-style:normal;font-size:10.5px;font-weight:400;
+    color:var(--ink3);margin-top:3px}
+  .reserve.soon .rn{background:#EEF0F4;color:var(--ink2)}
+  .reserve .rl{display:flex;flex-wrap:wrap;gap:5px}
+  .reserve span{font:600 11.5px var(--sans);padding:3px 8px;border-radius:6px;white-space:nowrap}
+  .reserve .rn{background:#FFF3E4;color:#9A5B0B}
+  .reserve .rn b{font-family:var(--mono);font-weight:600}
+  .reserve .rz{background:#E9F6EE;color:var(--ok)}
   .pnote{padding:9px 12px;background:#F7F9FB;border-top:1px solid var(--line2);
     font-size:11px;color:var(--ink3);line-height:1.5}
   .pnote b{color:var(--warn)}
@@ -839,37 +854,43 @@ function evalCard(c, catKey, add, d){
   return {twd, parts};
 }
 
-/* 疊加拆解：每層同時給「現在實得」與「預期實得（假設門檻會達成）」 */
+/* 疊加拆解
+   每一層都用它「原本的回饋率」計算，只有在上限快用完時才會低於名目值。
+   跨門檻不再讓 % 暴衝 —— 那個資訊改用「尚差多少」的金額呈現。 */
 function breakdown(c, scen, amt, d){
   const catKey = c.fields.some(f=>f.k===scen.k) ? scen.k : (scen.mapTo||'other');
-  const A = evalCard(c, catKey, 0, d), B = evalCard(c, catKey, amt, d);
-  const amtT = amt * S.rate;                        /* 這一筆換成台幣 */
-  const items = B.parts.map((pB,i)=>{
-    const pA = A.parts[i] || {reward:0, spend:0};
-    const m = pB.m, nm = m.sh || m.nm;
+  const A = evalCard(c, catKey, 0, d);          /* 這筆之前的狀態 */
+  const amtT = amt * S.rate;
+  const items = A.parts.map(pA=>{
+    const m = pA.m, nm = m.sh || m.nm;
     const th = m.threshold||0, cap = m.cap||0;
     const capT = m.cur==='JPY' ? cap*S.rate : cap;
-    if(pB.off) return {nm, state:pB.off, now:0, plan:0};
+    if(pA.off) return {nm, state:pA.off, now:0, plan:0};
 
-    const now = pB.reward - pA.reward;
+    const nomRate = m.mode==='step' ? (th>0 ? cap/th : 0) : m.rate;   /* 名目回饋率 */
+    let earnedT = pA.reward, remainT = capT ? Math.max(0, capT - earnedT) : Infinity;
 
-    /* 預期實得：假設門檻最終會達成，這一筆本身值多少 */
-    let plan;
-    if(m.mode==='step')            plan = pA.spend >= th ? 0 : (th>0 ? amtT*(cap/th) : 0);
-    else if(m.mode==='rate_monthly') plan = now;
-    else if(th>0 && pB.spend < th) plan = capT ? Math.min(amtT*m.rate, capT) : amtT*m.rate;
-    else                           plan = now;
-    if(capT) plan = Math.min(plan, Math.max(0, capT - pA.reward));
-    plan = Math.max(plan, now);
+    if(m.mode==='rate_monthly'){                 /* 每月上限，各月獨立 */
+      const ms = monthSums(c.id), key=(d||'').slice(0,7);
+      earnedT = Math.min((ms[key]||0)*m.rate, cap);
+      remainT = Math.max(0, cap - earnedT);
+    }
+    if(remainT <= 0.5)
+      return {nm, state: m.mode==='step' ? 'got' : 'capped', now:0, plan:0};
 
-    /* 這層原本的名目回饋率；實際算出來比它高，代表是「補上最後一段門檻」的那一筆 */
-    const nom = m.mode==='step' ? (th>0 ? cap/th*100 : 0) : m.rate*100;
-    if(now > 0.5) return {nm, state:'on', now, plan, nom};
-    if(capT && pA.reward >= capT - 0.5)   return {nm, state:'capped', now:0, plan:0};
-    if(m.mode==='step' && pA.spend >= th) return {nm, state:'got',    now:0, plan:0};
-    if(th && pB.spend < th) return {nm, state:'short', now:0, plan, cur:m.cur,
-        nom, nominal: nom, need: th - pB.spend };
-    return {nm, state:'zero', now:0, plan:0};
+    /* 這一筆能吃到的實際比率：受剩餘上限壓縮，但永遠不會超過名目值 */
+    const eff = amtT>0 ? Math.min(nomRate, remainT/amtT) : nomRate;
+    const money = eff * amtT;
+
+    const priorNative = pA.spend;
+    const amtNative = (m.cur==='JPY' && m.src!=='total_twd' && m.src!=='q_twd' && m.src!=='m_twd') ? amt : amtT;
+    const reachedAfter = th<=0 || (priorNative + amtNative) >= th;
+    const nom = nomRate*100;
+
+    if(reachedAfter) return {nm, state:'on', now:money, plan:money, nom};
+    /* 這筆還跨不過門檻：現在拿不到，但補滿後就能拿 */
+    return {nm, state:'short', now:0, plan:money, nom, nominal:nom,
+            cur:m.cur, need: th - priorNative - amtNative };
   });
   const gNow  = items.reduce((a,x)=>a+x.now, 0);
   const gPlan = items.reduce((a,x)=>a+x.plan, 0);
@@ -914,6 +935,7 @@ function buildPrio(){
     mo.appendChild(b);
   });
   w.appendChild(mo);
+  w.appendChild(el('div','reserves'));
   w.appendChild(el('div','ranks'));
   updatePrio();
 }
@@ -933,9 +955,8 @@ function updatePrio(){
     const dead = r.items.filter(x=> !live.includes(x));
     const chips = live.map(x=>{
         const p = den? (plan?x.plan:x.now)/den*100 : 0;
-        if(x.state==='short') return `<span class="d">${x.nm} ${p.toFixed(1)}%・尚差 ${x.cur==='JPY'?jp(x.need):tw(x.need)}</span>`;
-        if(x.nom!=null && p > x.nom + 0.05)
-          return `<span class="c">${x.nm} 跨門檻 ${p.toFixed(1)}%<b>（本來 ${x.nom.toFixed(x.nom%1?1:0)}%）</b></span>`;
+        if(x.state==='short')
+          return `<span class="d">${x.nm} ${p.toFixed(1)}%・尚差 ${x.cur==='JPY'?jp(x.need):tw(x.need)}</span>`;
         return `<span class="a">${x.nm} ${p.toFixed(1)}%</span>`;
       }).join('<span class="op">＋</span>')
       + (live.length && dead.length ? '<span class="op">｜</span>' : '')
@@ -952,16 +973,42 @@ function updatePrio(){
        <span class="pc">${pct.toFixed(1)}%<em>＋${tw(g)}</em>${alt}</span>`;
     box.appendChild(row);
   });
+
+  /* 預留額度提醒：放在模式切換下方、排名上方 */
+  const rv = w.querySelector('.reserves'); if(rv) rv.innerHTML='';
+  if(rv && scen.k==='other'){
+    ['donki','daikoku'].forEach(key=>{
+      const meta = CARDS[0].campaigns.find(m=>m.k===key); if(!meta || !meta.win) return;
+      if(PR.date > meta.win[1]) return;                       /* 已結束就不提 */
+      const soon = PR.date < meta.win[0];                      /* 尚未開始 */
+      const md = t => t.slice(5).replace('-','/').replace(/^0/,'');
+      const parts = CARDS.map(c=>{
+        const m = c.campaigns.find(x=>x.k===key); if(!m) return null;
+        if(m.reg && m.reg.need && !S.cards[c.id].reg[m.k]) return null;
+        const need = (m.threshold||0) - catSum(c.id, key);
+        const nm = c.short.replace('<br>','');
+        return need <= 0 ? `<span class="rz">${nm} ✓ 已滿</span>`
+                         : `<span class="rn">${nm} <b>${jp(need)}</b></span>`;
+      }).filter(Boolean);
+      if(!parts.length) return;
+      const d = el('div','reserve'+(soon?' soon':''));
+      d.innerHTML =
+        `<div class="rt">${meta.sh}還差${soon?`　<i>${md(meta.win[0])} 起才計入</i>`:''}
+           <em>滿 ${jp(meta.threshold)} 回 ${jp(meta.cap)}・每卡各算一次</em></div>
+         <div class="rl">${parts.join('')}</div>`;
+      rv.appendChild(d);
+    });
+  }
+
   const tips=[];
   if(scen.k==='donki' && PR.date > '2026-07-31') tips.push('唐吉訶德 30% <b>已於 7/31 結束</b>，這個日期只剩卡片本身的回饋。');
   if(scen.k==='daikoku' && PR.date < '2026-08-01') tips.push('大國藥妝 30% <b>要 8/1 才開始計入</b>，把消費日改成 8 月看差別。');
   if(scen.k==='donki' || scen.k==='daikoku')
     tips.push('中信 uniopen <b>不是 JCB 卡</b>，疊不到 30% 活動，只有海外實體 11%（每月前 NT$6,250）。');
   tips.push(PR.mode==='plan'
-    ? '<b>預期實得</b>：假設你這趟最後會把門檻刷到，這一筆值多少。虛線框那層就是「還沒達標但算進去了」，括號裡是尚差金額 — 如果那個數字你不打算刷完，就切到「現在實得」看。'
-    : '<b>現在實得</b>：只算這一筆立刻到手的部分，還沒達標的門檻一律不計。右邊灰字是達標後的數字。');
-  tips.push('灰色代表這張卡在此通路吃不到的層：已滿、已達標、未登錄或不在期間 — 刷到封頂就自動從式子掉出去，排名也會跟著掉。');
-  tips.push('橘色「跨門檻」= 這一筆補上最後一段門檻，整包回饋一次入帳，所以 % 會遠高於原本的比率（括號裡是原本的 %）。<b>數字是真的，但只有這一筆吃得到</b>，下一筆就回到平常的比率。');
+    ? '<b>預期實得</b>：假設你這趟最後會把門檻刷到，這一筆值多少。虛線框那層是「還沒達標但算進去了」，括號裡是尚差金額。'
+    : '<b>現在實得</b>：只算這一筆立刻到手的部分，還沒達標的門檻一律不計。');
+  tips.push('各層一律以<b>原本的回饋率</b>計算，不會因為剛好跨過門檻就跳出誇張數字；上限快用完時才會低於名目值。');
   box.appendChild(el('div','pnote', tips.join('<br>')));
 }
 
