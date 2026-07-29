@@ -226,6 +226,11 @@
   .reserve .rn{background:#FDECEC;color:#B91C1C}
   .reserve .rn b{font-family:var(--mono);font-weight:600}
   .reserve .rz{background:#E9F6EE;color:var(--ok)}
+  .reserve .rw{display:flex;gap:7px;align-items:flex-start;margin-top:8px;padding:9px 10px;
+    background:var(--stop);color:#fff;border-radius:9px;font-size:11.5px;line-height:1.5;font-weight:600;
+    box-shadow:0 1px 3px rgba(185,28,28,.3)}
+  .reserve .rw span{font-size:13px;line-height:1.25;flex:none}
+  .reserve .rw b{font-family:var(--mono);font-weight:700}
   .rank.hitrow{position:relative;z-index:1;background:#F3FCF6;border-top-color:transparent;
     border-radius:12px;margin:5px 7px;animation:glow 1.9s ease-in-out infinite}
   @keyframes glow{
@@ -257,7 +262,8 @@
     transition:opacity .2s;pointer-events:none;z-index:20}
   .saved.show{opacity:.92}
   @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}
-    .rank.hitrow{box-shadow:0 0 0 2px var(--ok)}}
+    .rank.hitrow{box-shadow:0 0 0 2px var(--ok)}
+  }
 </style>
 
 <div class="wrap">
@@ -324,7 +330,7 @@
     資料整理自 JCB 精選優惠、台新銀行、永豐銀行官網（2026/7 查閱）。活動條件、名額與期間隨時可能異動，
     刷卡前請以各官網公告為準；本頁僅為個人試算，不代表實際入帳金額。<br>
     JPY 回饋由發卡行以外幣清算後入帳，可能被收取國外交易手續費，實際台幣金額會與試算有落差。<br>
-    <span style="font-family:var(--mono);font-size:10px;opacity:.7">版本 2026-07-27 · 跨裝置合併版</span>
+    <span style="font-family:var(--mono);font-size:10px;opacity:.7">版本 2026-07-29 · 額度認領修正版</span>
   </footer>
 </div>
 <div class="saved" id="saved">已儲存</div>
@@ -1016,6 +1022,17 @@ function updatePrio(){
       if(PR.date > meta.win[1]) return;                       /* 已結束就不提 */
       const soon = PR.date < meta.win[0];                      /* 尚未開始 */
       const md = t => t.slice(5).replace('-','/').replace(/^0/,'');
+      /* 只有唐吉訶德需要跟 MyJapan+ 的跑道搶額度 */
+      const tight = {};
+      if(key==='donki') CARDS.forEach(c=>{
+        const m = c.campaigns.find(x=>x.k===key); if(!m) return;
+        if(m.reg && m.reg.need && !S.cards[c.id].reg[m.k]) return;
+        const mj = c.campaigns.find(x=>x.k==='myjapan'); if(!mj) return;
+        if(mj.reg && mj.reg.need && !S.cards[c.id].reg[mj.k]) return;
+        const need = (m.threshold||0) - catSum(c.id, key);
+        const run  = (mj.threshold||0) - totalJPY(c.id);
+        if(need > 0 && run > 0 && need > run) tight[c.id] = run;
+      });
       const parts = CARDS.map(c=>{
         const m = c.campaigns.find(x=>x.k===key); if(!m) return null;
         if(m.reg && m.reg.need && !S.cards[c.id].reg[m.k]) return null;
@@ -1030,6 +1047,12 @@ function updatePrio(){
         `<div class="rt">${meta.sh}還差${soon?`　<i>${md(meta.win[0])} 起才計入</i>`:''}
            <em>滿 ${jp(meta.threshold)} 回 ${jp(meta.cap)}・每卡各算一次</em></div>
          <div class="rl">${parts.join('')}</div>`;
+      const warn = Object.keys(tight).map(id=>{
+        const c = CARDS.find(x=>x.id===id);
+        return `<div class="rw"><span>⚠</span><div>${c.short.replace('<br>','')}：距 MyJapan+ 只剩
+                <b>${jp(tight[id])}</b>，剩下的額度請全部刷${meta.sh}</div></div>`;
+      });
+      if(warn.length) d.innerHTML += warn.join('');
       rv.appendChild(d);
     });
   }
@@ -1098,6 +1121,30 @@ function buildAlerts(){
   const d4 = days('2026-10-02');
   if(d4 > 0)
     items.push(['cool', `永豐現金回饋卡 Q4 登錄 10/2 10:00 開放，額度重新計算。`, `${d4} 天後`]);
+
+  /* 逼近 MyJapan+ 門檻時，剩下的額度要留給唐吉訶德 —— 同一筆能補兩個門檻 */
+  const dk = CARDS[0].campaigns.find(m=>m.k==='donki');
+  if(dk && dk.win && ymd(new Date()) <= dk.win[1]){
+    CARDS.forEach(c=>{
+      const m = c.campaigns.find(x=>x.k==='donki'); if(!m) return;
+      if(m.reg && m.reg.need && !S.cards[c.id].reg[m.k]) return;
+      const mj = c.campaigns.find(x=>x.k==='myjapan');
+      const t = totalJPY(c.id), got = catSum(c.id,'donki');
+      const need = (m.threshold||20000) - got;                 /* 唐吉還缺 */
+      if(need <= 0) return;
+      const run = mj ? (mj.threshold||100000) - t : Infinity;  /* 距 MyJapan+ 還剩多少跑道 */
+      if(run <= 0) return;
+      if(need <= run && t < 50000) return;                     /* 還早，不吵 */
+      const tight = need > run;                                /* 跑道已經不夠留給唐吉 */
+      items.unshift([tight?'hot':'',
+        tight
+          ? `<b>${c.short.replace('<br>','')} 距 MyJapan+ 只剩 ${jp(run)}</b>，但唐吉訶德還缺 ${jp(need)} —
+             <b>剩下的額度請全部刷唐吉</b>，花在別的地方就拿不到那 ¥6,000 了。`
+          : `${c.short.replace('<br>','')} 已刷 ${jp(t)}，<b>記得留 ${jp(need)} 給唐吉訶德</b>
+             （距 MyJapan+ 還有 ${jp(run)} 的空間，同一筆能補兩個門檻）。`,
+        '留額度']);
+    });
+  }
 
   items.forEach(([cls,txt,d])=>{
     w.appendChild(el('div','alert'+(cls?' '+cls:''), `<div>${txt}</div><div class="d">${d}</div>`));
