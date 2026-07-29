@@ -211,10 +211,11 @@
   .rank .pc em.pot{color:#B45309;margin-top:2px}
   .rank .pc em.alt{color:var(--ink3);margin-top:2px}
   .reserves:empty{display:none}
-  .reserve{padding:10px 12px;border-top:1px solid var(--line2);background:#FFFCF7}
-  .reserve.soon{background:#F8F9FB}
-  .reserve .rt{font-size:11.5px;color:var(--warn);font-weight:600;margin-bottom:6px}
-  .reserve.soon .rt{color:var(--ink2)}
+  .reserve{padding:10px 12px;border-top:1px solid var(--line2);background:#FFF6F6;
+    box-shadow:inset 3px 0 0 var(--stop)}
+  .reserve.soon{background:#F8F9FB;box-shadow:inset 3px 0 0 var(--dead)}
+  .reserve .rt{font-size:11.5px;color:var(--stop);font-weight:700;margin-bottom:6px}
+  .reserve.soon .rt{color:var(--ink2);font-weight:600}
   .reserve .rt i{font-style:normal;font-size:10.5px;font-weight:600;color:var(--ink3);
     background:#EDEFF3;padding:2px 6px;border-radius:5px}
   .reserve .rt em{display:block;font-style:normal;font-size:10.5px;font-weight:400;
@@ -222,7 +223,7 @@
   .reserve.soon .rn{background:#EEF0F4;color:var(--ink2)}
   .reserve .rl{display:flex;flex-wrap:wrap;gap:5px}
   .reserve span{font:600 11.5px var(--sans);padding:3px 8px;border-radius:6px;white-space:nowrap}
-  .reserve .rn{background:#FFF3E4;color:#9A5B0B}
+  .reserve .rn{background:#FDECEC;color:#B91C1C}
   .reserve .rn b{font-family:var(--mono);font-weight:600}
   .reserve .rz{background:#E9F6EE;color:var(--ok)}
   .pnote{padding:9px 12px;background:#F7F9FB;border-top:1px solid var(--line2);
@@ -868,13 +869,20 @@ function breakdown(c, scen, amt, d){
     if(pA.off) return {nm, state:pA.off, now:0, plan:0};
 
     const nomRate = m.mode==='step' ? (th>0 ? cap/th : 0) : m.rate;   /* 名目回饋率 */
-    let earnedT = pA.reward, remainT = capT ? Math.max(0, capT - earnedT) : Infinity;
 
-    if(m.mode==='rate_monthly'){                 /* 每月上限，各月獨立 */
+    /* 上限已被先前消費「預定」掉多少：
+       即使門檻還沒達成，那些錢達標後就會認領走這部分額度，
+       不先扣掉的話，快達標的卡會被高估。 */
+    let committedT;
+    if(!capT) committedT = 0;                                  /* 無上限 */
+    else if(m.mode==='step')
+      committedT = capT * Math.min(1, th>0 ? pA.spend/th : 0);
+    else if(m.mode==='rate_monthly'){
       const ms = monthSums(c.id), key=(d||'').slice(0,7);
-      earnedT = Math.min((ms[key]||0)*m.rate, cap);
-      remainT = Math.max(0, cap - earnedT);
+      committedT = Math.min((ms[key]||0)*m.rate, cap);
     }
+    else committedT = Math.min(pA.spend * m.rate * (m.cur==='JPY'?S.rate:1), capT);
+    const remainT = capT ? Math.max(0, capT - committedT) : Infinity;
     if(remainT <= 0.5)
       return {nm, state: m.mode==='step' ? 'got' : 'capped', now:0, plan:0};
 
